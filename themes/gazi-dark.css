@@ -2370,7 +2370,7 @@ html[data-site-theme="gazi-dark"] .gazi-reveal.is-visible {
     z-index: 2100;
   }
 
-  /* Hero stacked on tablet/mobile */
+  /* Hero stacked & strictly dead-centered on tablet/mobile */
   html[data-site-theme="gazi-dark"] #header-wrapper > header {
     grid-template-columns: 1fr !important;
     grid-template-areas:
@@ -2380,8 +2380,14 @@ html[data-site-theme="gazi-dark"] .gazi-reveal.is-visible {
       "cta"
       "socials"
       "scroll" !important;
+    justify-items: center !important;
     text-align: center !important;
-    row-gap: 20px !important;
+    row-gap: 18px !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .profile-pic-container {
+    margin: 0 auto 26px !important;
+    justify-self: center !important;
   }
 
   html[data-site-theme="gazi-dark"] .profile-pic {
@@ -2390,19 +2396,56 @@ html[data-site-theme="gazi-dark"] .gazi-reveal.is-visible {
   }
 
   html[data-site-theme="gazi-dark"] .avatar-click-doodle {
-    bottom: -28px !important;
+    bottom: -32px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    z-index: 2 !important;
   }
 
-  html[data-site-theme="gazi-dark"] .description,
+  html[data-site-theme="gazi-dark"] #header-wrapper > header h1 {
+    text-align: center !important;
+    justify-self: center !important;
+    width: 100% !important;
+    line-height: 1.15 !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .description {
+    text-align: center !important;
+    justify-self: center !important;
+    margin: 0 auto !important;
+    max-width: 460px !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .hero-cta {
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    justify-self: center !important;
+    width: 100% !important;
+    max-width: 320px !important;
+    margin: 8px auto 0 !important;
+    gap: 12px !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .hero-cta .cta-button,
+  html[data-site-theme="gazi-dark"] .hero-cta a:first-of-type.cta-button,
+  html[data-site-theme="gazi-dark"] .hero-cta a:nth-of-type(2).cta-button {
+    width: 100% !important;
+    max-width: 300px !important;
+    margin: 0 auto !important;
+  }
+
   html[data-site-theme="gazi-dark"] .cta-note {
     text-align: center !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
+    width: 100% !important;
+    margin: 4px auto 0 !important;
   }
 
-  html[data-site-theme="gazi-dark"] .hero-cta,
   html[data-site-theme="gazi-dark"] .social-links {
     justify-content: center !important;
+    justify-self: center !important;
+    width: 100% !important;
+    margin: 6px auto 0 !important;
   }
 }
 
