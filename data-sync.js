@@ -1072,12 +1072,87 @@
     }
   }
 
+  // Apply Portfolio Site Theme ("neo-brutalist" | "gazi-dark")
+  let gaziRevealObserver = null;
+  function initGaziScrollReveal() {
+    if (document.documentElement.getAttribute("data-site-theme") !== "gazi-dark") return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const targets = document.querySelectorAll(".about-box, #portfolio .card, #blog .blog-card, .section-heading-column");
+    if (!targets.length) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      targets.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+
+    if (gaziRevealObserver) gaziRevealObserver.disconnect();
+    gaziRevealObserver = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
+    );
+
+    targets.forEach((el, idx) => {
+      el.classList.add("gazi-reveal");
+      el.style.setProperty("--i", String(idx % 6));
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.95) {
+        el.classList.add("is-visible");
+      } else {
+        gaziRevealObserver.observe(el);
+      }
+    });
+  }
+
+  function applySiteTheme(data) {
+    try {
+      const allowed = new Set(["neo-brutalist", "gazi-dark"]);
+      const previewParam = new URLSearchParams(window.location.search).get("previewTheme");
+      let themeId = "neo-brutalist";
+
+      if (previewParam && allowed.has(previewParam)) {
+        themeId = previewParam;
+      } else {
+        const fromData = data && data.general && data.general.siteTheme;
+        if (fromData && allowed.has(fromData)) {
+          themeId = fromData;
+        }
+        try {
+          localStorage.setItem("samarth_site_theme", themeId);
+        } catch (e) {}
+      }
+
+      const prev = document.documentElement.getAttribute("data-site-theme");
+      document.documentElement.setAttribute("data-site-theme", themeId);
+      if (prev !== themeId) {
+        window.dispatchEvent(new CustomEvent("portfolio:themechange", { detail: { theme: themeId } }));
+      }
+      if (themeId === "gazi-dark") {
+        requestAnimationFrame(initGaziScrollReveal);
+      }
+    } catch (e) {
+      console.warn("Could not apply site theme:", e);
+    }
+  }
+
   // Master dispatcher to hydrate all relevant pages
   function hydrateAllPages(data) {
     if (!data) return;
 
+    applySiteTheme(data);
+
     if (document.querySelector("#about-me") || document.querySelector("#portfolio")) {
       renderIndexPage(data);
+      if (document.documentElement.getAttribute("data-site-theme") === "gazi-dark") {
+        requestAnimationFrame(initGaziScrollReveal);
+      }
     }
 
     if (document.querySelector(".resume-sheet") || document.getElementById("resume-private-notice")) {
@@ -1132,6 +1207,14 @@
   window.addEventListener("storage", (e) => {
     if (e.key === STORAGE_KEY) {
       syncAndRender();
+    }
+    if (e.key === "samarth_site_theme" && e.newValue) {
+      const allowed = new Set(["neo-brutalist", "gazi-dark"]);
+      if (allowed.has(e.newValue) && !new URLSearchParams(window.location.search).get("previewTheme")) {
+        document.documentElement.setAttribute("data-site-theme", e.newValue);
+        window.dispatchEvent(new CustomEvent("portfolio:themechange", { detail: { theme: e.newValue } }));
+        if (e.newValue === "gazi-dark") requestAnimationFrame(initGaziScrollReveal);
+      }
     }
   });
 

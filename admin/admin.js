@@ -593,6 +593,9 @@
       if (targetTabId === "tab-media") {
         renderMediaGallery();
       }
+      if (targetTabId === "tab-themes") {
+        renderThemesTab();
+      }
     });
   });
 
@@ -680,6 +683,162 @@
     renderAboutTab();
     renderHeroTab();
     renderBlogTab();
+    renderThemesTab();
+  }
+
+  // =========================================================================
+  // TAB: PORTFOLIO THEMES STUDIO (Extensible Registry)
+  // =========================================================================
+  const PORTFOLIO_THEMES = [
+    {
+      id: "neo-brutalist",
+      name: "Neo Brutalist",
+      badge: "DEFAULT",
+      badgeBg: "#facc15",
+      description:
+        "Retro print-media aesthetic with graph-paper canvas, crisp black outlines, hard drop shadows, crimson red accents, and Light/Dark mode toggle.",
+      fonts: "Anton + Space Grotesk + Space Mono",
+      colors: ["#f6f3eb", "#ffffff", "#e52521", "#151619", "#facc15"],
+      features: ["Bold Borders", "Hard Shadows", "Light & Dark", "Comic Tabs"],
+      renderMockup: () => `
+        <div class="mockup-neo-nav">
+          <span>ABOUT</span><span>PROJECTS</span><span>BLOG</span><span>RESUME</span>
+        </div>
+        <div class="mockup-neo-hero">
+          <div class="mockup-neo-avatar">SH</div>
+          <div>
+            <div class="mockup-neo-title">SAMARTH HAVELIWALA</div>
+            <span class="mockup-neo-btn">EXPLORE PROJECTS →</span>
+          </div>
+        </div>
+        <div class="mockup-neo-cards">
+          <div class="mockup-neo-card"><div class="m-bar"></div><div class="m-tag"></div></div>
+          <div class="mockup-neo-card"><div class="m-bar"></div><div class="m-tag"></div></div>
+          <div class="mockup-neo-card"><div class="m-bar"></div><div class="m-tag"></div></div>
+        </div>`,
+    },
+    {
+      id: "gazi-dark",
+      name: "Gazi Dark",
+      badge: "NEW // EXTRACTED",
+      badgeBg: "#64ffda",
+      description:
+        "Flat dark editorial interface on deep navy canvas (#0a192f) with elevated slate cards (#112240), mint teal accent (#64ffda), pill shapes, NTR typography, and smooth scroll reveals.",
+      fonts: "NTR + Plus Jakarta Sans",
+      colors: ["#0a192f", "#112240", "#233554", "#ccd6f6", "#64ffda"],
+      features: ["Deep Navy", "Mint Accent", "Pill Geometry", "600ms Reveals"],
+      renderMockup: () => `
+        <div class="mockup-gazi-nav">
+          <span class="mockup-gazi-brand">Samarth</span>
+          <div class="mockup-gazi-links">
+            <span>About</span><span>Projects</span><span>Blog</span><span>Resume</span>
+          </div>
+        </div>
+        <div class="mockup-gazi-hero">
+          <div class="mockup-gazi-avatar">&gt;_</div>
+          <div>
+            <div class="mockup-gazi-title">hi, <span>samarth</span> here.</div>
+            <span class="mockup-gazi-btn">Explore projects</span>
+          </div>
+        </div>
+        <div class="mockup-gazi-cards">
+          <div class="mockup-gazi-card"><div class="m-bar"></div><div class="m-tag"></div></div>
+          <div class="mockup-gazi-card"><div class="m-bar"></div><div class="m-tag"></div></div>
+          <div class="mockup-gazi-card"><div class="m-bar"></div><div class="m-tag"></div></div>
+        </div>`,
+    },
+  ];
+
+  function getActiveSiteThemeId() {
+    const raw = state.general && state.general.siteTheme;
+    return PORTFOLIO_THEMES.some((t) => t.id === raw) ? raw : "neo-brutalist";
+  }
+
+  function renderThemesTab() {
+    const grid = document.getElementById("themes-gallery-grid");
+    const countBadge = document.getElementById("nav-count-themes");
+    const activeNameLabel = document.getElementById("active-theme-name-label");
+
+    const activeId = getActiveSiteThemeId();
+    const activeTheme = PORTFOLIO_THEMES.find((t) => t.id === activeId) || PORTFOLIO_THEMES[0];
+
+    if (countBadge) countBadge.textContent = String(PORTFOLIO_THEMES.length);
+    if (activeNameLabel) activeNameLabel.textContent = activeTheme.name;
+    if (!grid) return;
+
+    grid.innerHTML = PORTFOLIO_THEMES.map((theme) => {
+      const isActive = theme.id === activeId;
+      const swatchesHtml = theme.colors
+        .map(
+          (hex) =>
+            `<span class="theme-swatch-dot" style="background: ${escapeHtml(hex)};" title="${escapeHtml(hex)}"></span>`
+        )
+        .join("");
+      const featuresHtml = theme.features
+        .map((f) => `<span>${escapeHtml(f)}</span>`)
+        .join("");
+
+      return `
+        <article class="theme-studio-card ${isActive ? "is-active" : ""}" data-theme-id="${escapeHtml(theme.id)}">
+          <div class="theme-preview-stage mockup-${escapeHtml(theme.id)}">
+            ${isActive ? `<span class="theme-active-ribbon"><i class="fas fa-circle-check"></i> ACTIVE ON SITE</span>` : ""}
+            ${theme.renderMockup()}
+          </div>
+          <div class="theme-studio-body">
+            <div class="theme-studio-title-row">
+              <h3>${escapeHtml(theme.name)}</h3>
+              <span class="theme-badge-tag" style="background: ${escapeHtml(theme.badgeBg)};">${escapeHtml(theme.badge)}</span>
+            </div>
+            <p class="theme-studio-desc">${escapeHtml(theme.description)}</p>
+            <div class="theme-swatches-row">
+              ${swatchesHtml}
+              <span class="theme-meta-label"><i class="fas fa-font"></i> ${escapeHtml(theme.fonts)}</span>
+            </div>
+            <div class="theme-feature-pills">${featuresHtml}</div>
+            <div class="theme-card-actions">
+              <a href="/?previewTheme=${encodeURIComponent(theme.id)}" target="_blank" class="btn btn-sm">
+                <i class="fas fa-eye"></i> Preview ↗
+              </a>
+              ${
+                isActive
+                  ? `<button type="button" class="btn btn-sm" disabled style="background: #24b47e; color: #000; opacity: 1; cursor: default;">
+                      <i class="fas fa-check"></i> Currently Active
+                    </button>`
+                  : `<button type="button" class="btn btn-sm btn-primary btn-activate-theme" data-theme-id="${escapeHtml(theme.id)}">
+                      <i class="fas fa-wand-magic-sparkles"></i> Activate Theme
+                    </button>`
+              }
+            </div>
+          </div>
+        </article>`;
+    }).join("");
+
+    grid.querySelectorAll(".btn-activate-theme").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const themeId = btn.getAttribute("data-theme-id");
+        const targetTheme = PORTFOLIO_THEMES.find((t) => t.id === themeId);
+        if (!targetTheme) return;
+
+        if (!state.general) state.general = {};
+        const prevThemeId = state.general.siteTheme || "neo-brutalist";
+        state.general.siteTheme = themeId;
+
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Applying...`;
+
+        const saved = await performMasterSave();
+        if (saved) {
+          try {
+            localStorage.setItem("samarth_site_theme", themeId);
+          } catch (e) {}
+          showToast(`✨ Switched live site theme to "${targetTheme.name}"!`, "success");
+          renderThemesTab();
+        } else {
+          state.general.siteTheme = prevThemeId;
+          renderThemesTab();
+        }
+      });
+    });
   }
 
   // =========================================================================

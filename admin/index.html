@@ -217,6 +217,12 @@
           </button>
         </li>
         <li class="admin-nav-item">
+          <button class="admin-nav-link" data-tab="tab-themes" data-tooltip="Themes" type="button">
+            <span class="link-left"><i class="fas fa-palette"></i> <span class="link-text">Themes</span></span>
+            <span class="nav-counter" id="nav-count-themes" style="background: #64ffda; color: #0a192f;">2</span>
+          </button>
+        </li>
+        <li class="admin-nav-item">
           <button class="admin-nav-link" data-tab="tab-backup" data-tooltip="Backup & Files" type="button">
             <span class="link-left"><i class="fas fa-database"></i> <span class="link-text">Backup &amp; Files</span></span>
           </button>
@@ -1552,6 +1558,40 @@
             </div>
 
           </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB: THEMES STUDIO                                                -->
+      <!-- ================================================================= -->
+      <section class="tab-pane" id="tab-themes">
+        <div class="section-hero-banner">
+          <div>
+            <h2><i class="fas fa-palette"></i> Portfolio Themes</h2>
+            <p>Switch your live portfolio design between installed themes. Every theme applies cleanly across Home, Resume, and Blog.</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span class="active-theme-header-pill" id="active-theme-header-pill">
+              <span class="status-dot"></span>
+              Active: <strong id="active-theme-name-label">Neo Brutalist</strong>
+            </span>
+          </div>
+        </div>
+
+        <div class="admin-card" style="padding: 14px 18px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <div style="font-family: var(--font-mono); font-size: 12.5px; color: var(--text-muted);">
+            <i class="fas fa-circle-info" style="color: #3b82f6;"></i>
+            Click <strong>Preview ↗</strong> to test any theme in a new tab without changing your live site, or <strong>Activate Theme</strong> to save it live to Supabase.
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <a href="/" target="_blank" class="btn btn-sm"><i class="fas fa-home"></i> Home ↗</a>
+            <a href="/resume/" target="_blank" class="btn btn-sm"><i class="fas fa-file-lines"></i> Resume ↗</a>
+            <a href="/blog/" target="_blank" class="btn btn-sm"><i class="fas fa-newspaper"></i> Blog ↗</a>
+          </div>
+        </div>
+
+        <div class="themes-gallery-grid" id="themes-gallery-grid">
+          <!-- Dynamically populated by renderThemesTab() in admin.js -->
         </div>
       </section>
 

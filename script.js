@@ -32,20 +32,21 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const initializeParticles = () => {
+    const isGaziDark = document.documentElement.getAttribute("data-site-theme") === "gazi-dark";
     const isDarkMode = document.body.classList.contains("dark");
-    const particleColor = isDarkMode ? "#ff3834" : "#e52521";
-    const lineColor = isDarkMode ? "#ffffff" : "#111111";
+    const particleColor = isGaziDark ? "#64ffda" : (isDarkMode ? "#ff3834" : "#e52521");
+    const lineColor = isGaziDark ? "#233554" : (isDarkMode ? "#ffffff" : "#111111");
 
     if (typeof particlesJS !== "undefined" && document.getElementById("particles-js")) {
       particlesJS("particles-js", {
         particles: {
           color: { value: particleColor },
-          number: { value: 65 },
-          size: { value: 3.5 },
-          move: { speed: 1 },
+          number: { value: isGaziDark ? 45 : 65 },
+          size: { value: isGaziDark ? 2.4 : 3.5 },
+          move: { speed: isGaziDark ? 0.6 : 1 },
           line_linked: {
             color: lineColor,
-            opacity: isDarkMode ? 0.22 : 0.15,
+            opacity: isGaziDark ? 0.3 : (isDarkMode ? 0.22 : 0.15),
             width: 1.2,
           },
         },
@@ -204,6 +205,13 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "theme" && (e.newValue === "light" || e.newValue === "dark")) {
       applyTheme(e.newValue);
     }
+    if (e.key === "samarth_site_theme") {
+      initializeParticles();
+    }
+  });
+
+  window.addEventListener("portfolio:themechange", () => {
+    initializeParticles();
   });
 
   // Handle section highlighting on scroll

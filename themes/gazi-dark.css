@@ -1,0 +1,1181 @@
+/* ==========================================================================
+   THEME 2: GAZI DARK (Extracted Design System — Deep Navy & Mint Teal)
+   Scoped strictly under html[data-site-theme="gazi-dark"] so Theme 1
+   ("Neo Brutalist") stays 100% untouched when active.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=NTR&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+/* --------------------------------------------------------------------------
+   1. DESIGN TOKENS
+   -------------------------------------------------------------------------- */
+html[data-site-theme="gazi-dark"] {
+  --color-bg-canvas: #0a192f;
+  --color-bg-surface: #112240;
+  --color-bg-surface-hover: #172a46;
+  --color-border: #233554;
+  --color-text-primary: #8892b0;
+  --color-text-secondary: #ccd6f6;
+  --color-text-bright: #e6f1ff;
+  --color-text-muted: #a8b2d1;
+  --color-accent: #64ffda;
+  --color-accent-tint: rgba(100, 255, 218, 0.1);
+  --color-accent-tint-strong: rgba(100, 255, 218, 0.18);
+  --color-orange-light: #ffd166;
+  --color-dark-navy: #020c1b;
+
+  --gazi-font-display: 'Plus Jakarta Sans', 'NTR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --gazi-font-body: 'NTR', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --gazi-font-mono: 'Space Mono', monospace;
+
+  --shadow-sm: rgba(2, 12, 27, 0.45) 0px 4px 12px 0px, rgba(0, 0, 0, 0.19) 0px 6px 20px 0px;
+  --shadow-md: rgba(0, 0, 0, 0.46) 6px 13px 23px -5px;
+
+  --duration-fast: 200ms;
+  --duration-base: 250ms;
+  --duration-moderate: 600ms;
+  --ease-gazi: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Override shared vars for subpages (/resume/, /blog/, /blog/view) */
+  --bg-color: #0a192f;
+  --bg-grid: transparent;
+  --text-color: #8892b0;
+  --text-muted: #8892b0;
+  --text-dim: #64748b;
+  --bold-color: #e6f1ff;
+  --link-color: #64ffda;
+  --link-hover: #64ffda;
+  --card-bg-color: #112240;
+  --card-hover-bg: #172a46;
+  --card-hover-bg-color: #172a46;
+  --border-color: #233554;
+  --shadow-color: transparent;
+  --accent-red: #64ffda;
+  --accent-yellow: #ffd166;
+  --tag-bg: rgba(100, 255, 218, 0.1);
+  --tag-text: #64ffda;
+  --tag-border: rgba(100, 255, 218, 0.25);
+  --nav-bg: rgba(10, 25, 47, 0.85);
+  --header-border: rgba(35, 53, 84, 0.7);
+  --code-bg: #020c1b;
+  --code-text: #e6f1ff;
+  --callout-bg: #112240;
+  --callout-border: #64ffda;
+  --callout-text: #ccd6f6;
+  --hard-shadow-xs: none;
+  --hard-shadow-sm: none;
+  --hard-shadow: none;
+  --hard-shadow-lg: none;
+
+  /* Resume CSS variable overrides */
+  --bg: #0a192f;
+  --card: #112240;
+  --card-hover: #172a46;
+  --text: #ccd6f6;
+  --muted: #8892b0;
+  --accent: #64ffda;
+  --accent-hover: #4cd9b7;
+  --border: #233554;
+  --shadow: transparent;
+  --hazard-stripe: none;
+
+  scroll-behavior: smooth;
+  scrollbar-color: #233554 #0a192f;
+}
+
+html[data-site-theme="gazi-dark"] body {
+  background-color: var(--color-bg-canvas) !important;
+  background-image: none !important;
+  color: var(--color-text-primary) !important;
+  font-family: var(--gazi-font-body) !important;
+  font-size: 18px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html[data-site-theme="gazi-dark"] body::before {
+  display: none !important;
+  content: none !important;
+}
+
+html[data-site-theme="gazi-dark"] ::selection {
+  background: var(--color-accent-tint-strong);
+  color: var(--color-accent);
+}
+
+html[data-site-theme="gazi-dark"] #particles-js {
+  opacity: 0.45;
+}
+
+html[data-site-theme="gazi-dark"]::-webkit-scrollbar-track,
+html[data-site-theme="gazi-dark"] ::-webkit-scrollbar-track {
+  background: #0a192f;
+}
+
+html[data-site-theme="gazi-dark"]::-webkit-scrollbar-thumb,
+html[data-site-theme="gazi-dark"] ::-webkit-scrollbar-thumb {
+  background: #233554;
+  border-radius: 9999px;
+}
+
+/* --------------------------------------------------------------------------
+   2. NAVIGATION (FIXED FROSTED GLASS HEADER — 57px)
+   -------------------------------------------------------------------------- */
+html[data-site-theme="gazi-dark"] .darkmode-toggle {
+  /* Gazi Dark is intentionally dark-only */
+  display: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .menu {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  height: 60px !important;
+  padding: 0 max(20px, calc((100% - 1040px) / 2)) !important;
+  background: rgba(10, 25, 47, 0.85) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+  border-bottom: 1px solid rgba(35, 53, 84, 0.65) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  z-index: 1030 !important;
+  box-sizing: border-box !important;
+}
+
+html[data-site-theme="gazi-dark"] .menu::before {
+  content: "Samarth Haveliwala";
+  font-family: var(--gazi-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text-bright);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+html[data-site-theme="gazi-dark"] .menu ul {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .menu ul li {
+  margin: 0 !important;
+  transform: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .menu ul li a {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 8px 14px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  color: var(--color-text-secondary) !important;
+  font-family: var(--gazi-font-display) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  transform: none !important;
+  transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease !important;
+}
+
+html[data-site-theme="gazi-dark"] .menu ul li a:hover {
+  color: var(--color-accent) !important;
+  background: var(--color-accent-tint) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .menu-toggle {
+  position: fixed !important;
+  top: 10px !important;
+  right: 16px !important;
+  width: 40px !important;
+  height: 40px !important;
+  background: rgba(17, 34, 64, 0.9) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  color: var(--color-accent) !important;
+  z-index: 1040 !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. HERO SECTION (2-COLUMN EDITORIAL LAYOUT — MATCHING GAZI)
+   -------------------------------------------------------------------------- */
+html[data-site-theme="gazi-dark"] #header-wrapper {
+  min-height: 100vh;
+  padding: 96px 24px 64px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+html[data-site-theme="gazi-dark"] #header-wrapper > header {
+  max-width: 1000px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  display: grid !important;
+  grid-template-columns: 300px 1fr;
+  grid-template-areas:
+    "avatar title"
+    "avatar desc"
+    "avatar cta"
+    "avatar socials"
+    "scroll scroll";
+  column-gap: 58px;
+  row-gap: 16px;
+  align-items: center;
+  text-align: left !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .profile-pic-container {
+  grid-area: avatar;
+  margin: 0 !important;
+  justify-self: center;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+html[data-site-theme="gazi-dark"] .avatar-click-doodle {
+  top: auto !important;
+  bottom: -34px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  opacity: 0.75;
+}
+
+html[data-site-theme="gazi-dark"] .avatar-click-doodle .doodle-arrow {
+  display: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .avatar-click-doodle .doodle-text {
+  background: var(--color-accent-tint) !important;
+  color: var(--color-accent) !important;
+  border: 1px solid rgba(100, 255, 218, 0.35) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  font-family: var(--gazi-font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.04em !important;
+  padding: 2px 10px !important;
+  text-transform: lowercase !important;
+}
+
+html[data-site-theme="gazi-dark"] .profile-pic {
+  width: 260px !important;
+  height: 260px !important;
+  padding: 6px !important;
+  border-radius: 50% !important;
+  border: 2px solid rgba(100, 255, 218, 0.4) !important;
+  background: linear-gradient(145deg, rgba(100, 255, 218, 0.14), rgba(17, 34, 64, 0.9)) !important;
+  box-shadow: 0 20px 50px -20px rgba(2, 12, 27, 0.85), 0 0 0 10px rgba(100, 255, 218, 0.04) !important;
+  transition: transform var(--duration-base) var(--ease-gazi), border-color var(--duration-base) ease, box-shadow var(--duration-base) ease !important;
+  filter: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .profile-pic:hover {
+  transform: translateY(-7px) !important;
+  border-color: var(--color-accent) !important;
+  box-shadow: 0 28px 60px -18px rgba(100, 255, 218, 0.2), 0 0 0 12px rgba(100, 255, 218, 0.06) !important;
+}
+
+html[data-site-theme="gazi-dark"] #header-wrapper > header h1 {
+  grid-area: title;
+  align-self: end;
+  margin: 0 !important;
+  font-family: var(--gazi-font-display) !important;
+  font-size: clamp(2.6rem, 5.2vw, 4.4rem) !important;
+  font-weight: 700 !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.03em !important;
+  text-transform: none !important;
+  color: var(--color-text-bright) !important;
+  text-shadow: none !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html[data-site-theme="gazi-dark"] #header-wrapper > header h1::before {
+  content: "hi, ";
+  font-weight: 300;
+  color: var(--color-text-secondary);
+}
+
+html[data-site-theme="gazi-dark"] #header-wrapper > header h1::after {
+  content: "." !important;
+  display: inline !important;
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  background: none !important;
+  border: none !important;
+  margin: 0 !important;
+  color: var(--color-accent) !important;
+}
+
+html[data-site-theme="gazi-dark"] .description {
+  grid-area: desc;
+  max-width: 540px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-family: var(--gazi-font-body) !important;
+  font-size: 20px !important;
+  line-height: 1.5 !important;
+  color: var(--color-text-primary) !important;
+  text-align: left !important;
+}
+
+html[data-site-theme="gazi-dark"] .hero-cta {
+  grid-area: cta;
+  margin: 10px 0 0 !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  gap: 14px !important;
+  flex-wrap: wrap !important;
+}
+
+html[data-site-theme="gazi-dark"] .cta-button,
+html[data-site-theme="gazi-dark"] .hero-cta a:first-of-type.cta-button,
+html[data-site-theme="gazi-dark"] .hero-cta a:nth-of-type(2).cta-button {
+  padding: 12px 26px !important;
+  border-radius: 9999px !important;
+  font-family: var(--gazi-font-display) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: background-color var(--duration-base) var(--ease-gazi), transform var(--duration-base) var(--ease-gazi), border-color var(--duration-base) ease, color var(--duration-base) ease !important;
+}
+
+html[data-site-theme="gazi-dark"] .hero-cta a:first-of-type.cta-button {
+  background: transparent !important;
+  color: var(--color-accent) !important;
+  border: 1px solid var(--color-accent) !important;
+}
+
+html[data-site-theme="gazi-dark"] .hero-cta a:first-of-type.cta-button:hover {
+  background: var(--color-accent-tint) !important;
+  transform: translateY(-3px) !important;
+  box-shadow: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .hero-cta a:nth-of-type(2).cta-button {
+  background: var(--color-bg-surface) !important;
+  color: var(--color-text-secondary) !important;
+  border: 1px solid var(--color-border) !important;
+}
+
+html[data-site-theme="gazi-dark"] .hero-cta a:nth-of-type(2).cta-button:hover {
+  background: var(--color-bg-surface-hover) !important;
+  color: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
+  transform: translateY(-3px) !important;
+  box-shadow: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .cta-note {
+  width: 100%;
+  margin: 4px 0 0 !important;
+  font-family: var(--gazi-font-mono) !important;
+  font-size: 12px !important;
+  color: var(--color-text-primary) !important;
+  opacity: 0.8;
+  text-align: left !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .social-links {
+  grid-area: socials;
+  margin: 4px 0 0 !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+}
+
+html[data-site-theme="gazi-dark"] .social-links a {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 9999px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  color: var(--color-text-secondary) !important;
+  font-size: 18px !important;
+  transform: none !important;
+  transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-gazi) !important;
+}
+
+html[data-site-theme="gazi-dark"] .social-links a:hover {
+  color: var(--color-accent) !important;
+  background: var(--color-accent-tint) !important;
+  border-color: rgba(100, 255, 218, 0.25) !important;
+  transform: translateY(-3px) !important;
+  box-shadow: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .scroll-down {
+  grid-area: scroll;
+  justify-self: center;
+  margin-top: 32px !important;
+}
+
+html[data-site-theme="gazi-dark"] .scroll-down a {
+  background: transparent !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  color: var(--color-accent) !important;
+  transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease !important;
+}
+
+html[data-site-theme="gazi-dark"] .scroll-down a:hover {
+  background: var(--color-accent-tint) !important;
+  border-color: var(--color-accent) !important;
+  box-shadow: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. SCROLL INDICATOR (MINIMAL TEAL DOTS)
+   -------------------------------------------------------------------------- */
+html[data-site-theme="gazi-dark"] .scroll-indicator {
+  left: 24px !important;
+  gap: 12px !important;
+}
+
+html[data-site-theme="gazi-dark"] .scroll-indicator a {
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 9999px !important;
+  background: var(--color-border) !important;
+  border: none !important;
+  box-shadow: none !important;
+  transition: all var(--duration-base) var(--ease-gazi) !important;
+}
+
+html[data-site-theme="gazi-dark"] .scroll-indicator a:hover {
+  background: var(--color-text-secondary) !important;
+  transform: scale(1.25) !important;
+}
+
+html[data-site-theme="gazi-dark"] .scroll-indicator a.active {
+  background: var(--color-accent) !important;
+  height: 24px !important;
+  transform: none !important;
+  box-shadow: 0 0 12px rgba(100, 255, 218, 0.5) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. SECTIONS & "/ heading" TYPOGRAPHY (MATCHING GAZI)
+   -------------------------------------------------------------------------- */
+html[data-site-theme="gazi-dark"] section {
+  padding: 80px 24px !important;
+  max-width: 1048px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+html[data-site-theme="gazi-dark"] #showcase {
+  max-width: 1048px;
+  padding-top: 24px !important;
+  padding-bottom: 24px !important;
+}
+
+html[data-site-theme="gazi-dark"] #portfolio,
+html[data-site-theme="gazi-dark"] #blog {
+  padding: 64px 0 !important;
+}
+
+html[data-site-theme="gazi-dark"] .showcase-heading {
+  display: none !important;
+}
+
+html[data-site-theme="gazi-dark"] h2,
+html[data-site-theme="gazi-dark"] #about-me h2 {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  width: 100% !important;
+  max-width: 1000px !important;
+  margin: 0 auto 36px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-family: var(--gazi-font-display) !important;
+  font-size: clamp(1.85rem, 3.6vw, 2.5rem) !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.02em !important;
+  text-transform: lowercase !important;
+  color: var(--color-text-bright) !important;
+  text-align: left !important;
+  transform: none !important;
+}
+
+html[data-site-theme="gazi-dark"] h2::before,
+html[data-site-theme="gazi-dark"] #about-me h2::before {
+  content: "/" !important;
+  display: inline-block !important;
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--color-accent) !important;
+  font-weight: 700 !important;
+  margin-right: -4px !important;
+}
+
+html[data-site-theme="gazi-dark"] h2::after,
+html[data-site-theme="gazi-dark"] #about-me h2::after {
+  content: "" !important;
+  display: block !important;
+  position: static !important;
+  flex: 1 !important;
+  max-width: 340px !important;
+  height: 1px !important;
+  background: var(--color-border) !important;
+  border: none !important;
+  margin-left: 16px !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. ABOUT ME SECTION
+   -------------------------------------------------------------------------- */
+html[data-site-theme="gazi-dark"] .about-box {
+  max-width: 1000px !important;
+  margin: 0 auto !important;
+  padding: 36px 40px !important;
+  background: var(--color-bg-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  color: var(--color-text-primary) !important;
+  font-family: var(--gazi-font-body) !important;
+  font-size: 19px !important;
+  line-height: 1.65 !important;
+}
+
+html[data-site-theme="gazi-dark"] .about-box::before {
+  display: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .about-box p,
+html[data-site-theme="gazi-dark"] .about-box li {
+  color: var(--color-text-primary) !important;
+}
+
+html[data-site-theme="gazi-dark"] .about-box b,
+html[data-site-theme="gazi-dark"] .about-box strong {
+  color: var(--color-text-bright) !important;
+  font-weight: 600 !important;
+}
+
+html[data-site-theme="gazi-dark"] .about-box a {
+  color: var(--color-accent) !important;
+  text-decoration: none !important;
+  border-bottom: 1px solid transparent !important;
+  background: transparent !important;
+  padding: 0 !important;
+  transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease !important;
+}
+
+html[data-site-theme="gazi-dark"] .about-box a:hover {
+  color: var(--color-accent) !important;
+  border-bottom-color: var(--color-accent) !important;
+  background: transparent !important;
+}
+
+html[data-site-theme="gazi-dark"] .coding-time {
+  background: var(--color-accent-tint) !important;
+  border: 1px solid rgba(100, 255, 218, 0.3) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  color: var(--color-accent) !important;
+  padding: 8px 18px !important;
+  font-family: var(--gazi-font-mono) !important;
+  font-size: 13px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+html[data-site-theme="gazi-dark"] .coding-time i,
+html[data-site-theme="gazi-dark"] .coding-time strong,
+html[data-site-theme="gazi-dark"] .coding-time span {
+  color: var(--color-accent) !important;
+}
+
+html[data-site-theme="gazi-dark"] .about-box h3 {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--color-text-bright) !important;
+  font-family: var(--gazi-font-display) !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  letter-spacing: -0.01em !important;
+  padding: 0 !important;
+  margin: 28px 0 12px !important;
+  display: block !important;
+}
+
+html[data-site-theme="gazi-dark"] .about-box ul {
+  list-style: none !important;
+  padding-left: 0 !important;
+}
+
+html[data-site-theme="gazi-dark"] .about-box ul li {
+  position: relative !important;
+  padding-left: 22px !important;
+  margin-bottom: 10px !important;
+}
+
+html[data-site-theme="gazi-dark"] .about-box ul li::before {
+  content: "▸" !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  color: var(--color-accent) !important;
+  background: none !important;
+  border: none !important;
+  width: auto !important;
+  height: auto !important;
+  transform: none !important;
+  font-size: 16px !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. PROJECT CARDS (FLAT #112240, 16px RADIUS, SMOOTH LIFT)
+   -------------------------------------------------------------------------- */
+html[data-site-theme="gazi-dark"] .cards {
+  max-width: 1000px !important;
+  margin: 0 auto !important;
+  gap: 20px !important;
+}
+
+html[data-site-theme="gazi-dark"] .card {
+  background: var(--color-bg-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  padding: 20px !important;
+  overflow: hidden !important;
+  transition: transform var(--duration-base) var(--ease-gazi), background-color var(--duration-base) var(--ease-gazi), border-color var(--duration-base) ease !important;
+}
+
+html[data-site-theme="gazi-dark"] .card:hover {
+  background: var(--color-bg-surface-hover) !important;
+  border-color: rgba(100, 255, 218, 0.45) !important;
+  transform: translateY(-7px) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+html[data-site-theme="gazi-dark"] .card > img,
+html[data-site-theme="gazi-dark"] .card-image {
+  border-radius: 10px !important;
+  border: 1px solid rgba(35, 53, 84, 0.7) !important;
+  background: var(--color-dark-navy) !important;
+  box-shadow: none !important;
+  margin-bottom: 16px !important;
+}
+
+html[data-site-theme="gazi-dark"] .card-image img {
+  border-radius: 10px !important;
+}
+
+html[data-site-theme="gazi-dark"] .browser-tag {
+  background: rgba(10, 25, 47, 0.85) !important;
+  color: var(--color-accent) !important;
+  border: 1px solid rgba(100, 255, 218, 0.4) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .card-content {
+  padding: 0 !important;
+  gap: 8px !important;
+}
+
+html[data-site-theme="gazi-dark"] .card-content b {
+  font-family: var(--gazi-font-display) !important;
+  font-size: 21px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--color-text-bright) !important;
+  text-transform: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .card-content p {
+  font-family: var(--gazi-font-body) !important;
+  font-size: 16px !important;
+  line-height: 1.5 !important;
+  color: var(--color-text-primary) !important;
+}
+
+html[data-site-theme="gazi-dark"] .card-content a {
+  color: var(--color-accent) !important;
+}
+
+html[data-site-theme="gazi-dark"] .card-tech {
+  padding: 14px 0 0 !important;
+  margin-top: auto !important;
+  gap: 6px !important;
+  border: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .card-tech span {
+  background: var(--color-accent-tint) !important;
+  color: var(--color-accent) !important;
+  border: 1px solid rgba(100, 255, 218, 0.22) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  font-family: var(--gazi-font-mono) !important;
+  font-size: 11px !important;
+  padding: 4px 10px !important;
+  transform: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .card-tech span i {
+  color: var(--color-accent) !important;
+}
+
+html[data-site-theme="gazi-dark"] .card-footer {
+  padding: 14px 0 0 !important;
+  margin-top: 14px !important;
+  border-top: 1px solid var(--color-border) !important;
+  background: transparent !important;
+  gap: 10px !important;
+}
+
+html[data-site-theme="gazi-dark"] .source-link,
+html[data-site-theme="gazi-dark"] .visit-link {
+  background: transparent !important;
+  color: var(--color-text-secondary) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  font-family: var(--gazi-font-display) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  padding: 7px 14px !important;
+  transform: none !important;
+  transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease, border-color var(--duration-fast) ease !important;
+}
+
+html[data-site-theme="gazi-dark"] .source-link:hover,
+html[data-site-theme="gazi-dark"] .visit-link:hover {
+  color: var(--color-accent) !important;
+  background: var(--color-accent-tint) !important;
+  border-color: var(--color-accent) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .visit-link {
+  border-color: rgba(100, 255, 218, 0.45) !important;
+  color: var(--color-accent) !important;
+}
+
+/* --------------------------------------------------------------------------
+   8. BLOG SECTION ON HOMEPAGE
+   -------------------------------------------------------------------------- */
+html[data-site-theme="gazi-dark"] .section-heading-column {
+  max-width: 1000px !important;
+  margin: 0 auto 36px !important;
+}
+
+html[data-site-theme="gazi-dark"] .section-heading-column h2 {
+  margin-bottom: 0 !important;
+}
+
+html[data-site-theme="gazi-dark"] .view-all-link {
+  background: transparent !important;
+  color: var(--color-accent) !important;
+  border: 1px solid var(--color-accent) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  font-family: var(--gazi-font-display) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  padding: 8px 18px !important;
+  transition: background-color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-gazi) !important;
+}
+
+html[data-site-theme="gazi-dark"] .view-all-link:hover {
+  background: var(--color-accent-tint) !important;
+  transform: translateX(4px) !important;
+  box-shadow: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .blog-cards {
+  max-width: 1000px !important;
+  margin: 0 auto !important;
+  gap: 20px !important;
+}
+
+html[data-site-theme="gazi-dark"] .blog-card {
+  background: var(--color-bg-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  transition: transform var(--duration-base) var(--ease-gazi), background-color var(--duration-base) var(--ease-gazi), border-color var(--duration-base) ease !important;
+}
+
+html[data-site-theme="gazi-dark"] .blog-card:hover {
+  background: var(--color-bg-surface-hover) !important;
+  border-color: rgba(100, 255, 218, 0.45) !important;
+  transform: translateY(-7px) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+html[data-site-theme="gazi-dark"] .blog-card img {
+  border-bottom: 1px solid var(--color-border) !important;
+}
+
+html[data-site-theme="gazi-dark"] .blog-date {
+  color: var(--color-accent) !important;
+  font-family: var(--gazi-font-mono) !important;
+  font-size: 12px !important;
+}
+
+html[data-site-theme="gazi-dark"] .blog-card h3 {
+  font-family: var(--gazi-font-display) !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  color: var(--color-text-bright) !important;
+}
+
+html[data-site-theme="gazi-dark"] .blog-card-content > p:not(.blog-date) {
+  color: var(--color-text-primary) !important;
+  font-family: var(--gazi-font-body) !important;
+  font-size: 16px !important;
+}
+
+html[data-site-theme="gazi-dark"] .blog-tags span,
+html[data-site-theme="gazi-dark"] .tag,
+html[data-site-theme="gazi-dark"] .filter-chip {
+  background: var(--color-accent-tint) !important;
+  color: var(--color-accent) !important;
+  border: 1px solid rgba(100, 255, 218, 0.25) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  font-family: var(--gazi-font-mono) !important;
+  font-size: 11px !important;
+}
+
+html[data-site-theme="gazi-dark"] .filter-chip.active,
+html[data-site-theme="gazi-dark"] .filter-chip:hover {
+  background: var(--color-accent) !important;
+  color: #0a192f !important;
+  border-color: var(--color-accent) !important;
+}
+
+html[data-site-theme="gazi-dark"] .read-post-link {
+  color: var(--color-accent) !important;
+  font-family: var(--gazi-font-display) !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   9. FOOTER
+   -------------------------------------------------------------------------- */
+html[data-site-theme="gazi-dark"] footer {
+  background: transparent !important;
+  border-top: 1px solid var(--color-border) !important;
+  box-shadow: none !important;
+  padding: 40px 24px !important;
+  color: var(--color-text-primary) !important;
+  font-family: var(--gazi-font-mono) !important;
+  font-size: 13px !important;
+}
+
+html[data-site-theme="gazi-dark"] footer b {
+  color: var(--color-text-secondary) !important;
+}
+
+html[data-site-theme="gazi-dark"] footer .source-link {
+  border-color: var(--color-border) !important;
+  color: var(--color-text-secondary) !important;
+}
+
+html[data-site-theme="gazi-dark"] footer .source-link:hover {
+  color: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
+  background: var(--color-accent-tint) !important;
+}
+
+/* --------------------------------------------------------------------------
+   10. CUSTOM CURSOR (CONCENTRIC MINT RING & DOT)
+   -------------------------------------------------------------------------- */
+html[data-site-theme="gazi-dark"] .cursor {
+  border-color: rgba(100, 255, 218, 0.7) !important;
+}
+
+html[data-site-theme="gazi-dark"] .cursor2 {
+  background: var(--color-accent) !important;
+}
+
+html[data-site-theme="gazi-dark"] .cursor.hover {
+  border-color: var(--color-accent) !important;
+  background: rgba(100, 255, 218, 0.1) !important;
+}
+
+html[data-site-theme="gazi-dark"] .cursor2.cursorinnerhover {
+  background: var(--color-orange-light) !important;
+}
+
+/* --------------------------------------------------------------------------
+   11. SUBPAGES: /resume/ & /blog/ COHERENCE
+   -------------------------------------------------------------------------- */
+html[data-site-theme="gazi-dark"] .resume-sheet,
+html[data-site-theme="gazi-dark"] .resume-private-card,
+html[data-site-theme="gazi-dark"] .blog-hero,
+html[data-site-theme="gazi-dark"] .author-bio-card,
+html[data-site-theme="gazi-dark"] .stat-card,
+html[data-site-theme="gazi-dark"] .pagination-link {
+  background: var(--color-bg-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  color: var(--color-text-primary) !important;
+}
+
+html[data-site-theme="gazi-dark"] .resume h1,
+html[data-site-theme="gazi-dark"] .resume h2,
+html[data-site-theme="gazi-dark"] .resume h3,
+html[data-site-theme="gazi-dark"] .blog-hero-title,
+html[data-site-theme="gazi-dark"] .article-header h1,
+html[data-site-theme="gazi-dark"] .post-title,
+html[data-site-theme="gazi-dark"] .author-bio-content h3,
+html[data-site-theme="gazi-dark"] .prose h1,
+html[data-site-theme="gazi-dark"] .prose h2,
+html[data-site-theme="gazi-dark"] .prose h3 {
+  font-family: var(--gazi-font-display) !important;
+  color: var(--color-text-bright) !important;
+  text-transform: none !important;
+  text-shadow: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .resume h2::before,
+html[data-site-theme="gazi-dark"] .resume h2::after {
+  display: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .resume h2 {
+  border-bottom: 1px solid var(--color-border) !important;
+  padding-bottom: 8px !important;
+}
+
+html[data-site-theme="gazi-dark"] .contact-links a,
+html[data-site-theme="gazi-dark"] .breadcrumb a,
+html[data-site-theme="gazi-dark"] .btn-share,
+html[data-site-theme="gazi-dark"] .back-link {
+  border-radius: 9999px !important;
+  border: 1px solid var(--color-border) !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--color-accent) !important;
+}
+
+html[data-site-theme="gazi-dark"] .contact-links a:hover,
+html[data-site-theme="gazi-dark"] .btn-share:hover,
+html[data-site-theme="gazi-dark"] .back-link:hover {
+  background: var(--color-accent-tint) !important;
+  border-color: var(--color-accent) !important;
+}
+
+html[data-site-theme="gazi-dark"] .site-header {
+  background: rgba(10, 25, 47, 0.85) !important;
+  backdrop-filter: blur(10px) !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  box-shadow: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .site-badge {
+  background: var(--color-accent-tint) !important;
+  color: var(--color-accent) !important;
+  border: 1px solid rgba(100, 255, 218, 0.35) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .site-name a {
+  color: var(--color-text-bright) !important;
+}
+
+html[data-site-theme="gazi-dark"] .blog-homepage .menu,
+html[data-site-theme="gazi-dark"] .site-header .menu {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  border: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .site-header .menu::before {
+  display: none !important;
+}
+
+html[data-site-theme="gazi-dark"] #resume-pixels {
+  opacity: 0.16;
+}
+
+html[data-site-theme="gazi-dark"] .btn-neo-pri,
+html[data-site-theme="gazi-dark"] .resume-download-btn {
+  background: transparent !important;
+  color: var(--color-accent) !important;
+  border: 1.5px solid var(--color-accent) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .btn-neo-pri:hover,
+html[data-site-theme="gazi-dark"] .resume-download-btn:hover {
+  background: var(--color-accent-tint) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* --------------------------------------------------------------------------
+   12. SCROLL REVEAL (GAZI 600ms, 100ms STAGGER)
+   -------------------------------------------------------------------------- */
+html[data-site-theme="gazi-dark"] .gazi-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity var(--duration-moderate) var(--ease-gazi), transform var(--duration-moderate) var(--ease-gazi);
+  transition-delay: calc(var(--i, 0) * 100ms);
+}
+
+html[data-site-theme="gazi-dark"] .gazi-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-site-theme="gazi-dark"] .gazi-reveal,
+  html[data-site-theme="gazi-dark"] .gazi-reveal.is-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   13. RESPONSIVE ADAPTATION (<= 820px & <= 600px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 820px) {
+  html[data-site-theme="gazi-dark"] #header-wrapper > header {
+    grid-template-columns: 1fr !important;
+    grid-template-areas:
+      "avatar"
+      "title"
+      "desc"
+      "cta"
+      "socials"
+      "scroll" !important;
+    text-align: center !important;
+    row-gap: 20px !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .profile-pic {
+    width: 190px !important;
+    height: 190px !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .avatar-click-doodle {
+    bottom: -28px !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .description,
+  html[data-site-theme="gazi-dark"] .cta-note {
+    text-align: center !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .hero-cta,
+  html[data-site-theme="gazi-dark"] .social-links {
+    justify-content: center !important;
+  }
+}
+
+@media (max-width: 600px) {
+  html[data-site-theme="gazi-dark"] .menu {
+    padding: 0 12px !important;
+    height: 54px !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .menu::before {
+    content: "Samarth";
+    font-size: 14px;
+  }
+
+  html[data-site-theme="gazi-dark"] .menu-toggle {
+    display: none !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .menu ul {
+    gap: 2px !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .menu ul li a {
+    padding: 6px 8px !important;
+    font-size: 12px !important;
+  }
+
+  html[data-site-theme="gazi-dark"] #header-wrapper {
+    padding: 84px 16px 40px !important;
+  }
+
+  html[data-site-theme="gazi-dark"] section {
+    padding: 52px 16px !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .about-box {
+    padding: 24px 20px !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .card {
+    padding: 16px !important;
+  }
+}

@@ -16,6 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="/blog/blog.css" />
+  <link rel="stylesheet" href="/themes/gazi-dark.css?v=1" />
 
   <!-- Theme init -->
   <script>
@@ -24,6 +25,17 @@
       document.documentElement.setAttribute("data-theme", savedTheme);
       if (savedTheme === "dark") {
         document.documentElement.classList.add("dark");
+      }
+      try {
+        const qp = new URLSearchParams(window.location.search).get("previewTheme");
+        let siteTheme = qp || localStorage.getItem("samarth_site_theme") || "";
+        if (!siteTheme) {
+          const cached = JSON.parse(localStorage.getItem("samarth_portfolio_data") || "{}");
+          siteTheme = (cached.general && cached.general.siteTheme) || "neo-brutalist";
+        }
+        document.documentElement.setAttribute("data-site-theme", siteTheme === "gazi-dark" ? "gazi-dark" : "neo-brutalist");
+      } catch (e) {
+        document.documentElement.setAttribute("data-site-theme", "neo-brutalist");
       }
     })();
   </script>
