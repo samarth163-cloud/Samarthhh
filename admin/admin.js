@@ -56,12 +56,37 @@
     } catch (e) {}
   }
 
-  async function getOrRefreshAuthSession() {
+  function decodeJwtExp(token) {
+    try {
+      const parts = String(token || "").split(".");
+      if (parts.length !== 3) return null;
+      const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      const json = atob(base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "="));
+      const payload = JSON.parse(json);
+      return typeof payload.exp === "number" ? payload.exp : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function getOrRefreshAuthSession(forceRefresh = false) {
     let session = getActiveAuthSession();
     if (!session) return null;
 
     const now = Math.floor(Date.now() / 1000);
-    if (session.expires_at && session.expires_at - now < 90 && session.refresh_token) {
+    const expiresAt = session.expires_at || decodeJwtExp(session.access_token);
+    const isExpired = typeof expiresAt === "number" && expiresAt <= now;
+    const isExpiringSoon = typeof expiresAt === "number" && (expiresAt - now < 90);
+
+    if (forceRefresh || isExpiringSoon) {
+      if (!session.refresh_token) {
+        if (isExpired || forceRefresh) {
+          setAuthSession(null);
+          return null;
+        }
+        return session;
+      }
+
       const config = getSupabaseConfig();
       try {
         const res = await fetch(`${config.url.replace(/\/+$/, "")}/auth/v1/token?grant_type=refresh_token`, {
@@ -77,13 +102,26 @@
           session = {
             ...session,
             access_token: refreshed.access_token,
-            refresh_token: refreshed.refresh_token,
+            refresh_token: refreshed.refresh_token || session.refresh_token,
+            expires_in: refreshed.expires_in || 3600,
             expires_at: Math.floor(Date.now() / 1000) + (refreshed.expires_in || 3600),
+            user: refreshed.user || session.user,
           };
           setAuthSession(session);
+          return session;
+        } else if (res.status === 400 || res.status === 401 || res.status === 403) {
+          console.warn("Supabase refresh token rejected:", res.status);
+          setAuthSession(null);
+          return null;
+        } else if (isExpired || forceRefresh) {
+          setAuthSession(null);
+          return null;
         }
       } catch (e) {
         console.warn("Session refresh attempt failed", e);
+        if (isExpired) {
+          return null;
+        }
       }
     }
     return session;
@@ -147,6 +185,7 @@
   function updateSupabaseStatusBadge(isConnected, message) {
     const badge = document.getElementById("supabase-status-badge");
     const text = document.getElementById("supabase-status-text");
+    const dot = badge ? badge.querySelector(".dot") : null;
     const cardBadge = document.getElementById("supabase-card-badge");
     if (isConnected) {
       if (badge) {
@@ -154,6 +193,10 @@
         badge.style.background = "rgba(36, 180, 126, 0.15)";
         badge.style.borderColor = "#24b47e";
         badge.style.color = "#24b47e";
+      }
+      if (dot) {
+        dot.style.background = "#24b47e";
+        dot.style.boxShadow = "0 0 8px #24b47e";
       }
       if (text) text.textContent = message || "Supabase Cloud";
       if (cardBadge) {
@@ -168,11 +211,42 @@
         badge.style.borderColor = "#ef4444";
         badge.style.color = "#ef4444";
       }
+      if (dot) {
+        dot.style.background = "#ef4444";
+        dot.style.boxShadow = "0 0 8px #ef4444";
+      }
       if (cardBadge) {
         cardBadge.textContent = "DISCONNECTED";
         cardBadge.style.background = "#ef4444";
         cardBadge.style.color = "#fff";
       }
+    }
+  }
+
+  async function writePortfolioDataToSupabase(config, bearerToken, payload) {
+    const endpoint = `${config.url.replace(/\/+$/, "")}/rest/v1/portfolio_data`;
+    return fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": config.key,
+        "Authorization": `Bearer ${bearerToken}`,
+        "Prefer": "resolution=merge-duplicates,return=representation"
+      },
+      body: JSON.stringify({
+        id: "main",
+        data: payload,
+        updated_at: new Date().toISOString()
+      })
+    });
+  }
+
+  async function parseSupabaseError(res) {
+    try {
+      const errBody = await res.json();
+      return errBody.message || errBody.error_description || errBody.details || res.statusText || `HTTP ${res.status}`;
+    } catch (e) {
+      return await res.text().catch(() => res.statusText || `HTTP ${res.status}`);
     }
   }
 
@@ -183,39 +257,36 @@
       return false;
     }
 
-    const session = await getOrRefreshAuthSession();
-    const token = (session && session.access_token) ? session.access_token : config.key;
+    let session = await getOrRefreshAuthSession();
+    let usedSessionToken = Boolean(session && session.access_token);
+    let token = usedSessionToken ? session.access_token : config.key;
 
     try {
-      const endpoint = `${config.url.replace(/\/+$/, "")}/rest/v1/portfolio_data`;
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": config.key,
-          "Authorization": `Bearer ${token}`,
-          "Prefer": "resolution=merge-duplicates,return=representation"
-        },
-        body: JSON.stringify({
-          id: "main",
-          data: state,
-          updated_at: new Date().toISOString()
-        })
-      });
+      let res = await writePortfolioDataToSupabase(config, token, state);
+
+      // If Supabase rejected a stale session JWT, force-refresh once and retry
+      if (res.status === 401 && usedSessionToken) {
+        session = await getOrRefreshAuthSession(true);
+        if (session && session.access_token) {
+          token = session.access_token;
+          res = await writePortfolioDataToSupabase(config, token, state);
+        }
+      }
 
       if (res.ok) {
         updateSupabaseStatusBadge(true, "Supabase Synced");
         if (!silent) showToast("Synchronized with Supabase Cloud Database! ☁️", "success");
         return true;
       } else {
-        const errText = await res.text();
-        console.warn("Supabase sync failed:", res.status, errText);
+        const errMessage = await parseSupabaseError(res);
+        console.warn("Supabase sync failed:", res.status, errMessage);
         updateSupabaseStatusBadge(false, "Supabase Error");
         if (!silent) {
           if (res.status === 401 || res.status === 403) {
-            showToast("Supabase write rejected: Invalid or expired admin credentials. Please log in again.", "error");
+            setAuthenticated(false);
+            showToast(`Session expired (${res.status}): ${errMessage}. Please log in again.`, "error");
           } else {
-            showToast("Supabase sync warning: " + res.statusText, "error");
+            showToast(`Supabase sync failed (${res.status}): ${errMessage}`, "error");
           }
         }
         return false;
@@ -709,41 +780,58 @@
     });
 
     document.querySelectorAll(".btn-delete-proj").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const idx = parseInt(btn.getAttribute("data-index"), 10);
         const proj = state.projects[idx];
         if (confirm(`Are you sure you want to delete "${proj.title}"?`)) {
+          const snapshot = state.projects.slice();
           state.projects.splice(idx, 1);
           renderProjectsList();
           updateCounters();
-          performMasterSave();
-          showToast(`Deleted "${proj.title}"`, "info");
+          const saved = await performMasterSave();
+          if (saved) {
+            showToast(`Deleted "${proj.title}"`, "info");
+          } else {
+            state.projects = snapshot;
+            renderProjectsList();
+            updateCounters();
+          }
         }
       });
     });
 
     document.querySelectorAll(".btn-reorder-proj-up").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const idx = parseInt(btn.getAttribute("data-index"), 10);
         if (idx > 0) {
+          const snapshot = state.projects.slice();
           const temp = state.projects[idx];
           state.projects[idx] = state.projects[idx - 1];
           state.projects[idx - 1] = temp;
           renderProjectsList();
-          performMasterSave();
+          const saved = await performMasterSave();
+          if (!saved) {
+            state.projects = snapshot;
+            renderProjectsList();
+          }
         }
       });
     });
 
     document.querySelectorAll(".btn-reorder-proj-down").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const idx = parseInt(btn.getAttribute("data-index"), 10);
         if (idx < state.projects.length - 1) {
+          const snapshot = state.projects.slice();
           const temp = state.projects[idx];
           state.projects[idx] = state.projects[idx + 1];
           state.projects[idx + 1] = temp;
           renderProjectsList();
-          performMasterSave();
+          const saved = await performMasterSave();
+          if (!saved) {
+            state.projects = snapshot;
+            renderProjectsList();
+          }
         }
       });
     });
@@ -1106,9 +1194,9 @@
     if (el) el.addEventListener("input", () => updateModalPreview());
   });
 
-  // Save Project in Modal (Insert / Update with instant master save)
+  // Save Project in Modal (Insert / Update with awaited master save)
   if (btnSaveModal) {
-    btnSaveModal.addEventListener("click", () => {
+    btnSaveModal.addEventListener("click", async () => {
       const title = projTitle.value.trim();
       const desc = projDesc.value.trim();
       if (!title) {
@@ -1129,18 +1217,30 @@
         tech: modalTechBadges.filter((t) => t.name.trim() !== ""),
       };
 
-      if (editingProjectIndex >= 0) {
-        state.projects[editingProjectIndex] = projectData;
-        showToast(`Updated "${title}"`, "success");
+      const isEdit = editingProjectIndex >= 0;
+      const editIdx = editingProjectIndex;
+      const prevProj = isEdit ? state.projects[editIdx] : null;
+
+      if (isEdit) {
+        state.projects[editIdx] = projectData;
       } else {
         state.projects.unshift(projectData);
-        showToast(`Added new project "${title}"!`, "success");
       }
 
-      closeProjectModal();
-      renderProjectsList();
-      updateCounters();
-      performMasterSave(); // Instantly persist to disk, localStorage & Supabase!
+      const saved = await performMasterSave();
+      if (saved) {
+        closeProjectModal();
+        renderProjectsList();
+        updateCounters();
+        showToast(isEdit ? `Updated "${title}"` : `Added new project "${title}"!`, "success");
+      } else {
+        // Keep modal open or revert? Revert only if not cached as expired draft
+        renderProjectsList();
+        updateCounters();
+        if (isEdit && prevProj) {
+          // Leave updated draft in state so re-login preserves it
+        }
+      }
     });
   }
 
@@ -5078,10 +5178,11 @@
         if (elDlUrl && elDlUrl.value.trim()) state.resume.download.fileUrl = elDlUrl.value.trim();
       }
 
-      // Check admin session (prefer active user session token, graceful fallback to authenticated config key)
-      const authSession = await getOrRefreshAuthSession().catch(() => null);
+      // Check admin session (prefer active user session token, refresh if stale)
+      let authSession = await getOrRefreshAuthSession().catch(() => null);
       const config = getSupabaseConfig();
-      const bearerToken = (authSession && authSession.access_token) ? authSession.access_token : config.key;
+      const usedSessionToken = Boolean(authSession && authSession.access_token);
+      let bearerToken = usedSessionToken ? authSession.access_token : config.key;
 
       if (!bearerToken) {
         showToast("Authentication required: Please configure Supabase credentials in Settings.", "error");
@@ -5090,36 +5191,31 @@
       }
 
       state._updatedAt = Date.now();
-      const endpoint = `${config.url.replace(/\/+$/, "")}/rest/v1/portfolio_data`;
 
       // 1. Authoritative write to Supabase Cloud Database (AWAITED)
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "apikey": config.key,
-          "Authorization": `Bearer ${bearerToken}`,
-          "Prefer": "resolution=merge-duplicates,return=representation"
-        },
-        body: JSON.stringify({
-          id: "main",
-          data: state,
-          updated_at: new Date().toISOString()
-        })
-      });
+      let res = await writePortfolioDataToSupabase(config, bearerToken, state);
+
+      // If Supabase rejected a stale/expired session JWT with 401, force-refresh once and retry
+      if (res.status === 401 && usedSessionToken) {
+        authSession = await getOrRefreshAuthSession(true).catch(() => null);
+        if (authSession && authSession.access_token) {
+          bearerToken = authSession.access_token;
+          res = await writePortfolioDataToSupabase(config, bearerToken, state);
+        }
+      }
 
       if (!res.ok) {
-        let errMessage = res.statusText;
+        const errMessage = await parseSupabaseError(res);
+
+        // Safely cache unsaved changes locally so user does not lose edits on re-login
         try {
-          const errBody = await res.json();
-          errMessage = errBody.message || errBody.error_description || errBody.details || res.statusText;
-        } catch (e) {
-          errMessage = await res.text().catch(() => res.statusText);
-        }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state, null, 2));
+        } catch (e) {}
 
         updateSupabaseStatusBadge(false, "Supabase Error");
         if (res.status === 401 || res.status === 403) {
-          showToast(`Cloud save rejected (${res.status}): ${errMessage}. Please re-authenticate.`, "error");
+          setAuthenticated(false);
+          showToast(`Session expired (${res.status}): ${errMessage}. Your draft is saved locally — please log in again.`, "error");
         } else {
           showToast(`Cloud save failed (${res.status}): ${errMessage}`, "error");
         }
