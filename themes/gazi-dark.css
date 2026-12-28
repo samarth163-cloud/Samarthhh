@@ -27,9 +27,15 @@ html[data-site-theme="gazi-dark"] {
   --color-danger: #f87171;
   --color-dark-navy: #020c1b;
 
+  --font-anton: 'Plus Jakarta Sans', 'NTR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-headline: 'Plus Jakarta Sans', 'NTR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'NTR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'NTR', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'NTR', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-proto: 'NTR', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --gazi-font-display: 'Plus Jakarta Sans', 'NTR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --gazi-font-body: 'NTR', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --gazi-font-mono: 'Space Mono', monospace;
+  --gazi-font-mono: 'NTR', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   --shadow-sm: rgba(2, 12, 27, 0.45) 0px 4px 12px 0px, rgba(0, 0, 0, 0.19) 0px 6px 20px 0px;
   --shadow-md: rgba(0, 0, 0, 0.46) 6px 13px 23px -5px;
@@ -106,10 +112,32 @@ html[data-site-theme="gazi-dark"] body {
   background-image: none !important;
   color: var(--color-text-primary) !important;
   font-family: var(--gazi-font-body) !important;
-  font-size: 18px;
-  line-height: 1.55;
+  font-size: 20px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Enforce Plus Jakarta Sans (Display/Headings/Buttons) + NTR (Paragraphs/Body) */
+html[data-site-theme="gazi-dark"] body *:not(i):not(.fa):not(.fas):not(.far):not(.fab):not(.fa-solid):not(.fa-regular):not(.fa-brands):not(pre):not(code):not(.mockup-neo-brutalist):not(.mockup-neo-brutalist *) {
+  font-family: var(--gazi-font-body) !important;
+}
+
+html[data-site-theme="gazi-dark"] h1:not(.mockup-neo-brutalist *),
+html[data-site-theme="gazi-dark"] h2:not(.mockup-neo-brutalist *),
+html[data-site-theme="gazi-dark"] h3:not(.mockup-neo-brutalist *),
+html[data-site-theme="gazi-dark"] h4:not(.mockup-neo-brutalist *),
+html[data-site-theme="gazi-dark"] button:not(.mockup-neo-brutalist *),
+html[data-site-theme="gazi-dark"] .cta-button,
+html[data-site-theme="gazi-dark"] .btn,
+html[data-site-theme="gazi-dark"] .btn-resume-download,
+html[data-site-theme="gazi-dark"] .card-content b,
+html[data-site-theme="gazi-dark"] .post-title,
+html[data-site-theme="gazi-dark"] .source-link,
+html[data-site-theme="gazi-dark"] .visit-link,
+html[data-site-theme="gazi-dark"] .view-all-link,
+html[data-site-theme="gazi-dark"] .menu a {
+  font-family: var(--gazi-font-display) !important;
 }
 
 html[data-site-theme="gazi-dark"] body::before {
@@ -349,11 +377,11 @@ html[data-site-theme="gazi-dark"] #header-wrapper > header h1 {
   max-width: 100% !important;
   margin: 0 !important;
   padding-right: 6px !important;
-  font-family: var(--gazi-font-display) !important;
-  font-size: clamp(1.85rem, 3.1vw, 2.65rem) !important;
+  font-family: 'NTR', 'Plus Jakarta Sans', sans-serif !important;
+  font-size: clamp(2.45rem, 4.2vw, 3.55rem) !important;
   font-weight: 700 !important;
-  line-height: 1.12 !important;
-  letter-spacing: -0.025em !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.01em !important;
   white-space: nowrap !important;
   text-transform: none !important;
   color: var(--color-text-bright) !important;
@@ -371,7 +399,7 @@ html[data-site-theme="gazi-dark"] #header-wrapper > header h1 {
 
 html[data-site-theme="gazi-dark"] #header-wrapper > header h1::before {
   content: "hi, ";
-  font-weight: 300;
+  font-weight: 400;
   color: var(--color-text-secondary);
 }
 
@@ -396,8 +424,9 @@ html[data-site-theme="gazi-dark"] .description {
   border: none !important;
   box-shadow: none !important;
   font-family: var(--gazi-font-body) !important;
-  font-size: 20px !important;
+  font-size: 23px !important;
   line-height: 1.55 !important;
+  letter-spacing: 0.01em !important;
   color: var(--color-text-primary) !important;
   text-align: left !important;
 }
@@ -423,7 +452,7 @@ html[data-site-theme="gazi-dark"] .hero-cta a:nth-of-type(2).cta-button {
   padding: 11px 26px !important;
   border-radius: 9999px !important;
   font-family: var(--gazi-font-display) !important;
-  font-size: 14px !important;
+  font-size: 15px !important;
   font-weight: 600 !important;
   letter-spacing: 0.02em !important;
   text-transform: none !important;
@@ -600,10 +629,10 @@ html[data-site-theme="gazi-dark"] #blog h2 {
   border: none !important;
   box-shadow: none !important;
   font-family: var(--gazi-font-display) !important;
-  font-size: clamp(1.85rem, 3.6vw, 2.5rem) !important;
+  font-size: clamp(2rem, 3.8vw, 2.7rem) !important;
   font-weight: 700 !important;
   line-height: 1.2 !important;
-  letter-spacing: -0.02em !important;
+  letter-spacing: -0.025em !important;
   text-transform: lowercase !important;
   color: var(--color-text-bright) !important;
   text-align: left !important;
@@ -640,30 +669,47 @@ html[data-site-theme="gazi-dark"] #blog h2::after {
   margin-left: 16px !important;
 }
 
+html[data-site-theme="gazi-dark"] #about-me {
+  padding: 70px 24px 36px !important;
+}
+
+html[data-site-theme="gazi-dark"] #about-me h2 {
+  margin: 0 auto 18px !important;
+  font-size: clamp(1.7rem, 2.9vw, 2.2rem) !important;
+}
+
 /* --------------------------------------------------------------------------
-   6. HOME ABOUT ME BOX
+   6. HOME ABOUT ME BOX (Compact Single-Screen Fit — Only Size & Spacing)
    -------------------------------------------------------------------------- */
 html[data-site-theme="gazi-dark"] .about-box {
   max-width: 1000px !important;
   margin: 0 auto !important;
-  padding: 36px 40px !important;
+  padding: 20px 28px !important;
   background: var(--color-bg-surface) !important;
   border: 1px solid var(--color-border) !important;
   border-radius: 16px !important;
   box-shadow: none !important;
   color: var(--color-text-primary) !important;
   font-family: var(--gazi-font-body) !important;
-  font-size: 19px !important;
-  line-height: 1.65 !important;
+  font-size: 16px !important;
+  line-height: 1.42 !important;
 }
 
 html[data-site-theme="gazi-dark"] .about-box::before {
   display: none !important;
 }
 
-html[data-site-theme="gazi-dark"] .about-box p,
+html[data-site-theme="gazi-dark"] .about-box p {
+  color: var(--color-text-primary) !important;
+  font-size: 16.5px !important;
+  line-height: 1.42 !important;
+  margin: 0 0 8px !important;
+}
+
 html[data-site-theme="gazi-dark"] .about-box li {
   color: var(--color-text-primary) !important;
+  font-size: 15.5px !important;
+  line-height: 1.35 !important;
 }
 
 html[data-site-theme="gazi-dark"] .about-box b,
@@ -693,7 +739,8 @@ html[data-site-theme="gazi-dark"] .coding-time {
   border-radius: 9999px !important;
   box-shadow: none !important;
   color: var(--color-accent) !important;
-  padding: 8px 18px !important;
+  padding: 4px 14px !important;
+  margin: 6px 0 10px !important;
   font-family: var(--gazi-font-mono) !important;
   font-size: 13px !important;
   display: inline-flex !important;
@@ -713,24 +760,30 @@ html[data-site-theme="gazi-dark"] .about-box h3 {
   box-shadow: none !important;
   color: var(--color-text-bright) !important;
   font-family: var(--gazi-font-display) !important;
-  font-size: 18px !important;
+  font-size: 17px !important;
   font-weight: 700 !important;
   text-transform: none !important;
   letter-spacing: -0.01em !important;
   padding: 0 !important;
-  margin: 28px 0 12px !important;
+  margin: 14px 0 6px !important;
+  line-height: 1.3 !important;
   display: block !important;
 }
 
 html[data-site-theme="gazi-dark"] .about-box ul {
   list-style: none !important;
   padding-left: 0 !important;
+  margin: 0 !important;
 }
 
 html[data-site-theme="gazi-dark"] .about-box ul li {
   position: relative !important;
-  padding-left: 22px !important;
-  margin-bottom: 10px !important;
+  padding-left: 18px !important;
+  margin-bottom: 3px !important;
+}
+
+html[data-site-theme="gazi-dark"] .about-box ul li:last-child {
+  margin-bottom: 0 !important;
 }
 
 html[data-site-theme="gazi-dark"] .about-box ul li::before {
@@ -802,17 +855,17 @@ html[data-site-theme="gazi-dark"] .card > .card-content {
 
 html[data-site-theme="gazi-dark"] .card-content b {
   font-family: var(--gazi-font-display) !important;
-  font-size: 21px !important;
+  font-size: 20px !important;
   font-weight: 700 !important;
-  letter-spacing: -0.01em !important;
+  letter-spacing: -0.015em !important;
   color: var(--color-text-bright) !important;
   text-transform: none !important;
 }
 
 html[data-site-theme="gazi-dark"] .card-content p {
   font-family: var(--gazi-font-body) !important;
-  font-size: 16px !important;
-  line-height: 1.5 !important;
+  font-size: 20px !important;
+  line-height: 1.55 !important;
   color: var(--color-text-primary) !important;
 }
 
@@ -1102,6 +1155,9 @@ html[data-site-theme="gazi-dark"] .blog-hero-eyebrow i {
 
 html[data-site-theme="gazi-dark"] .blog-hero-title {
   font-family: var(--gazi-font-display) !important;
+  font-size: clamp(2.1rem, 4.5vw, 3.1rem) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
   color: var(--color-text-bright) !important;
   text-transform: none !important;
   text-shadow: none !important;
@@ -1110,7 +1166,8 @@ html[data-site-theme="gazi-dark"] .blog-hero-title {
 html[data-site-theme="gazi-dark"] .blog-hero-desc {
   color: var(--color-text-primary) !important;
   font-family: var(--gazi-font-body) !important;
-  font-size: 19px !important;
+  font-size: 22px !important;
+  line-height: 1.55 !important;
 }
 
 html[data-site-theme="gazi-dark"] .filter-chip {
@@ -1198,7 +1255,10 @@ html[data-site-theme="gazi-dark"] .readingTime {
 html[data-site-theme="gazi-dark"] .blog-card h3,
 html[data-site-theme="gazi-dark"] .post-title {
   font-family: var(--gazi-font-display) !important;
+  font-size: 21px !important;
   font-weight: 700 !important;
+  letter-spacing: -0.015em !important;
+  line-height: 1.3 !important;
   color: var(--color-text-bright) !important;
 }
 
@@ -1210,7 +1270,8 @@ html[data-site-theme="gazi-dark"] .blog-card-content > p:not(.blog-date),
 html[data-site-theme="gazi-dark"] .post-excerpt {
   color: var(--color-text-primary) !important;
   font-family: var(--gazi-font-body) !important;
-  font-size: 16.5px !important;
+  font-size: 20px !important;
+  line-height: 1.52 !important;
 }
 
 html[data-site-theme="gazi-dark"] .blog-tags span,
@@ -1293,6 +1354,9 @@ html[data-site-theme="gazi-dark"] .article-content,
 html[data-site-theme="gazi-dark"] .prose p,
 html[data-site-theme="gazi-dark"] .prose li {
   color: var(--color-text-secondary) !important;
+  font-family: var(--gazi-font-body) !important;
+  font-size: 21px !important;
+  line-height: 1.72 !important;
 }
 
 html[data-site-theme="gazi-dark"] .prose strong,
@@ -2499,7 +2563,7 @@ html[data-site-theme="gazi-dark"] .gazi-reveal.is-visible {
     justify-self: center !important;
     width: fit-content !important;
     max-width: 100% !important;
-    font-size: clamp(1.45rem, 5.2vw, 2.15rem) !important;
+    font-size: clamp(1.7rem, 5.8vw, 2.35rem) !important;
     white-space: normal !important;
     line-height: 1.15 !important;
   }
@@ -2658,7 +2722,7 @@ html[data-site-theme="gazi-dark"] .gazi-reveal.is-visible {
   }
 
   html[data-site-theme="gazi-dark"] .about-box {
-    padding: 24px 20px !important;
+    padding: 20px 18px !important;
   }
 
   html[data-site-theme="gazi-dark"] .card {
