@@ -330,11 +330,14 @@ html[data-site-theme="gazi-dark"] .profile-pic:hover {
 }
 
 @keyframes gaziCursorBlink {
-  0%, 49% {
-    border-right-color: var(--color-accent);
+  0%, 45% {
+    border-right-color: #64ffda;
   }
-  50%, 100% {
+  50%, 95% {
     border-right-color: transparent;
+  }
+  100% {
+    border-right-color: #64ffda;
   }
 }
 
@@ -356,10 +359,14 @@ html[data-site-theme="gazi-dark"] #header-wrapper > header h1 {
   color: var(--color-text-bright) !important;
   text-shadow: none !important;
   background: transparent !important;
-  border: none !important;
-  border-right: 3px solid var(--color-accent) !important;
+  border-top: none !important;
+  border-left: none !important;
+  border-bottom: none !important;
+  border-right-width: 3px !important;
+  border-right-style: solid !important;
+  border-right-color: #64ffda;
   box-shadow: none !important;
-  animation: gaziCursorBlink 1s step-end infinite !important;
+  animation: gaziCursorBlink 1s linear infinite;
 }
 
 html[data-site-theme="gazi-dark"] #header-wrapper > header h1::before {
