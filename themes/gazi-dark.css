@@ -771,7 +771,7 @@ html[data-site-theme="gazi-dark"] .browser-tag {
   transform: none !important;
 }
 
-html[data-site-theme="gazi-dark"] .card-content {
+html[data-site-theme="gazi-dark"] .card > .card-content {
   padding: 0 !important;
   gap: 8px !important;
 }
@@ -1133,6 +1133,22 @@ html[data-site-theme="gazi-dark"] .blog-card:hover {
   box-shadow: var(--shadow-sm) !important;
 }
 
+html[data-site-theme="gazi-dark"] .blog-list .blog-card .image-container {
+  border-right: 1px solid var(--color-border) !important;
+  background: var(--color-dark-navy) !important;
+}
+
+html[data-site-theme="gazi-dark"] .blog-list .blog-card .card-content {
+  padding: 22px 26px !important;
+  gap: 12px !important;
+}
+
+html[data-site-theme="gazi-dark"] .blog-list .blog-card .card-footer-meta {
+  border-top: 1px solid var(--color-border) !important;
+  padding-top: 12px !important;
+  margin-top: 4px !important;
+}
+
 html[data-site-theme="gazi-dark"] .blog-card img,
 html[data-site-theme="gazi-dark"] .blog-card .post-image {
   border-color: var(--color-border) !important;
@@ -1182,6 +1198,12 @@ html[data-site-theme="gazi-dark"] .tag {
   box-shadow: none !important;
   font-family: var(--gazi-font-mono) !important;
   font-size: 11px !important;
+}
+
+html[data-site-theme="gazi-dark"] .tag:hover {
+  background: var(--color-accent) !important;
+  color: var(--color-bg-canvas) !important;
+  border-color: var(--color-accent) !important;
 }
 
 html[data-site-theme="gazi-dark"] .read-post-link,
@@ -2491,6 +2513,14 @@ html[data-site-theme="gazi-dark"] .gazi-reveal.is-visible {
 
 /* Blog Mobile Hamburger Slide-In Drawer (<= 768px) */
 @media (max-width: 768px) {
+  html[data-site-theme="gazi-dark"] .blog-list .blog-card .image-container {
+    border-right: none !important;
+    border-bottom: 1px solid var(--color-border) !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .blog-list .blog-card .card-content {
+    padding: 18px 18px !important;
+  }
   html[data-site-theme="gazi-dark"] .site-header {
     background: transparent !important;
     backdrop-filter: none !important;
