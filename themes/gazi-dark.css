@@ -875,32 +875,72 @@ html[data-site-theme="gazi-dark"] .visit-link:hover {
 html[data-site-theme="gazi-dark"] .section-heading-column {
   max-width: 1000px !important;
   margin: 0 auto 36px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 20px !important;
+  flex-wrap: nowrap !important;
+  width: 100% !important;
 }
 
-html[data-site-theme="gazi-dark"] .section-heading-column h2 {
-  margin-bottom: 0 !important;
+html[data-site-theme="gazi-dark"] .section-heading-column h2,
+html[data-site-theme="gazi-dark"] #blog .section-heading-column h2 {
+  flex: 1 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+html[data-site-theme="gazi-dark"] #blog .section-heading-column h2::after {
+  flex: 1 !important;
+  max-width: none !important;
+  margin-left: 18px !important;
+  margin-right: 4px !important;
 }
 
 html[data-site-theme="gazi-dark"] .view-all-link {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
   background: transparent !important;
   color: var(--color-accent) !important;
-  border: 1.5px solid var(--color-accent) !important;
-  border-radius: 9999px !important;
+  border: none !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
   font-family: var(--gazi-font-display) !important;
-  font-size: 13px !important;
+  font-size: 14px !important;
   font-weight: 600 !important;
   text-transform: none !important;
-  padding: 9px 20px !important;
+  letter-spacing: 0.01em !important;
+  text-decoration: none !important;
+  padding: 6px 0 !important;
+  margin: 0 !important;
   white-space: nowrap !important;
-  transition: background-color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-gazi) !important;
+  transform: none !important;
+  transition: color var(--duration-base) ease, transform var(--duration-base) var(--ease-gazi) !important;
+}
+
+html[data-site-theme="gazi-dark"] .view-all-link i {
+  transition: transform var(--duration-base) var(--ease-gazi) !important;
 }
 
 html[data-site-theme="gazi-dark"] .view-all-link:hover {
-  background: var(--color-accent-tint) !important;
-  color: var(--color-accent) !important;
-  transform: translateX(4px) !important;
+  background: transparent !important;
+  color: var(--color-text-secondary) !important;
+  transform: translateX(5px) !important;
   box-shadow: none !important;
+  text-decoration: none !important;
+}
+
+@media (max-width: 480px) {
+  html[data-site-theme="gazi-dark"] .section-heading-column {
+    gap: 12px !important;
+  }
+  html[data-site-theme="gazi-dark"] .view-all-link {
+    font-size: 13px !important;
+  }
 }
 
 html[data-site-theme="gazi-dark"] .blog-cards {
