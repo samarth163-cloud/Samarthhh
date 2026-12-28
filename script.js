@@ -101,6 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
   preloadAvatars(window.__portfolioAvatars);
 
   let lastCycleTime = 0;
+  let gaziAvatarClickCount = 0;
   function handleAvatarCycle(e) {
     if (e) {
       if (e.cancelable && e.type !== "click") e.preventDefault();
@@ -132,10 +133,25 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (avatarDoodle) {
-      avatarDoodle.style.transform = "rotate(-24deg) scale(1.2)";
-      setTimeout(() => {
-        avatarDoodle.style.transform = "";
-      }, 220);
+      if (document.documentElement.getAttribute("data-site-theme") === "gazi-dark") {
+        gaziAvatarClickCount++;
+        if (gaziAvatarClickCount >= 2) {
+          avatarDoodle.style.transform = "";
+          avatarDoodle.classList.add("is-dismissed");
+        } else {
+          avatarDoodle.style.transform = "scale(1.08) rotate(-4deg)";
+          setTimeout(() => {
+            if (!avatarDoodle.classList.contains("is-dismissed")) {
+              avatarDoodle.style.transform = "";
+            }
+          }, 180);
+        }
+      } else {
+        avatarDoodle.style.transform = "rotate(-24deg) scale(1.2)";
+        setTimeout(() => {
+          avatarDoodle.style.transform = "";
+        }, 220);
+      }
     }
   }
 

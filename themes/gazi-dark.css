@@ -312,31 +312,74 @@ html[data-site-theme="gazi-dark"] .profile-pic-container {
   align-items: center;
 }
 
+@keyframes gaziCurlyFloat {
+  0%, 100% {
+    transform: translate(0, 0) rotate(-3deg);
+  }
+  50% {
+    transform: translate(2px, -4px) rotate(-1deg);
+  }
+}
+
 html[data-site-theme="gazi-dark"] .avatar-click-doodle {
   top: auto !important;
   bottom: -34px !important;
-  left: 50% !important;
-  right: auto !important;
-  transform: translateX(-50%) !important;
-  opacity: 0.85;
+  right: 16px !important;
+  left: auto !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  gap: 3px !important;
+  transform: rotate(-3deg);
+  color: var(--color-text-bright) !important;
+  opacity: 0.92 !important;
+  z-index: 6 !important;
+  animation: gaziCurlyFloat 3s ease-in-out infinite;
+  transition: color var(--duration-fast) ease, transform var(--duration-fast) ease, opacity var(--duration-fast) ease !important;
+}
+
+html[data-site-theme="gazi-dark"] .avatar-click-doodle:hover {
+  color: var(--color-accent) !important;
+  opacity: 1 !important;
+  transform: scale(1.07) rotate(-4deg) !important;
+}
+
+html[data-site-theme="gazi-dark"] .avatar-click-doodle.is-dismissed {
+  opacity: 0 !important;
+  transform: translateY(6px) scale(0.9) !important;
+  pointer-events: none !important;
+  animation: none !important;
+  transition: opacity 0.35s ease, transform 0.35s ease !important;
 }
 
 html[data-site-theme="gazi-dark"] .avatar-click-doodle .doodle-arrow {
   display: none !important;
 }
 
+html[data-site-theme="gazi-dark"] .avatar-click-doodle .gazi-curly-arrow {
+  display: block !important;
+  width: 64px !important;
+  height: 42px !important;
+  color: currentColor !important;
+  filter: drop-shadow(0 2px 8px rgba(100, 255, 218, 0.2));
+  flex-shrink: 0;
+}
+
 html[data-site-theme="gazi-dark"] .avatar-click-doodle .doodle-text {
-  background: var(--color-accent-tint) !important;
-  color: var(--color-accent) !important;
-  border: 1px solid rgba(100, 255, 218, 0.35) !important;
-  border-radius: 9999px !important;
+  background: transparent !important;
+  color: currentColor !important;
+  border: none !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
-  font-family: var(--gazi-font-mono) !important;
-  font-size: 11px !important;
-  font-weight: 400 !important;
-  letter-spacing: 0.04em !important;
-  padding: 2px 10px !important;
+  font-family: 'Caveat', 'NTR', cursive, sans-serif !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em !important;
+  line-height: 1 !important;
+  padding: 0 0 2px 2px !important;
+  margin: 0 !important;
   text-transform: lowercase !important;
+  text-shadow: 0 2px 10px rgba(2, 12, 27, 0.7);
 }
 
 html[data-site-theme="gazi-dark"] .profile-pic {
@@ -2354,6 +2397,10 @@ html[data-site-theme="gazi-dark"] .gazi-reveal.is-visible {
     border-right-color: var(--color-accent) !important;
   }
 
+  html[data-site-theme="gazi-dark"] .avatar-click-doodle {
+    animation: none !important;
+  }
+
   html[data-site-theme="gazi-dark"] .gazi-reveal,
   html[data-site-theme="gazi-dark"] .gazi-reveal.is-visible {
     opacity: 1 !important;
@@ -2552,10 +2599,20 @@ html[data-site-theme="gazi-dark"] .gazi-reveal.is-visible {
   }
 
   html[data-site-theme="gazi-dark"] .avatar-click-doodle {
-    bottom: -32px !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    z-index: 2 !important;
+    bottom: -16px !important;
+    right: -46px !important;
+    left: auto !important;
+    top: auto !important;
+    z-index: 6 !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .avatar-click-doodle .gazi-curly-arrow {
+    width: 50px !important;
+    height: 34px !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .avatar-click-doodle .doodle-text {
+    font-size: 20px !important;
   }
 
   html[data-site-theme="gazi-dark"] #header-wrapper > header h1 {
@@ -2712,6 +2769,20 @@ html[data-site-theme="gazi-dark"] .gazi-reveal.is-visible {
 }
 
 @media (max-width: 600px) {
+  html[data-site-theme="gazi-dark"] .avatar-click-doodle {
+    bottom: -16px !important;
+    right: -34px !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .avatar-click-doodle .gazi-curly-arrow {
+    width: 44px !important;
+    height: 30px !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .avatar-click-doodle .doodle-text {
+    font-size: 19px !important;
+  }
+
   html[data-site-theme="gazi-dark"] #header-wrapper {
     padding: 92px 16px 40px !important;
   }
