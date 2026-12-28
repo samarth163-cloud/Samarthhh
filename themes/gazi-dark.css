@@ -254,18 +254,19 @@ html[data-site-theme="gazi-dark"] #header-wrapper {
 
 html[data-site-theme="gazi-dark"] #header-wrapper > header {
   max-width: 1000px !important;
-  width: 100% !important;
+  width: fit-content !important;
   margin: 0 auto !important;
   display: grid !important;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 260px auto !important;
   grid-template-areas:
     "avatar title"
     "avatar desc"
     "avatar cta"
     "avatar socials"
     "scroll scroll";
-  column-gap: 58px;
-  row-gap: 16px;
+  justify-content: center !important;
+  column-gap: 52px;
+  row-gap: 14px;
   align-items: center;
   text-align: left !important;
   background: transparent !important;
@@ -328,21 +329,37 @@ html[data-site-theme="gazi-dark"] .profile-pic:hover {
   box-shadow: 0 28px 60px -18px rgba(100, 255, 218, 0.2), 0 0 0 12px rgba(100, 255, 218, 0.06) !important;
 }
 
+@keyframes gaziCursorBlink {
+  0%, 49% {
+    border-right-color: var(--color-accent);
+  }
+  50%, 100% {
+    border-right-color: transparent;
+  }
+}
+
 html[data-site-theme="gazi-dark"] #header-wrapper > header h1 {
   grid-area: title;
   align-self: end;
+  justify-self: start !important;
+  width: fit-content !important;
+  max-width: 100% !important;
   margin: 0 !important;
+  padding-right: 6px !important;
   font-family: var(--gazi-font-display) !important;
-  font-size: clamp(2.5rem, 5.2vw, 4.3rem) !important;
+  font-size: clamp(1.85rem, 3.1vw, 2.65rem) !important;
   font-weight: 700 !important;
-  line-height: 1.08 !important;
-  letter-spacing: -0.03em !important;
+  line-height: 1.12 !important;
+  letter-spacing: -0.025em !important;
+  white-space: nowrap !important;
   text-transform: none !important;
   color: var(--color-text-bright) !important;
   text-shadow: none !important;
   background: transparent !important;
   border: none !important;
+  border-right: 3px solid var(--color-accent) !important;
   box-shadow: none !important;
+  animation: gaziCursorBlink 1s step-end infinite !important;
 }
 
 html[data-site-theme="gazi-dark"] #header-wrapper > header h1::before {
@@ -2261,6 +2278,11 @@ html[data-site-theme="gazi-dark"] .gazi-reveal.is-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html[data-site-theme="gazi-dark"] #header-wrapper > header h1 {
+    animation: none !important;
+    border-right-color: var(--color-accent) !important;
+  }
+
   html[data-site-theme="gazi-dark"] .gazi-reveal,
   html[data-site-theme="gazi-dark"] .gazi-reveal.is-visible {
     opacity: 1 !important;
@@ -2434,6 +2456,7 @@ html[data-site-theme="gazi-dark"] .gazi-reveal.is-visible {
 
   /* Hero stacked & strictly dead-centered on tablet/mobile */
   html[data-site-theme="gazi-dark"] #header-wrapper > header {
+    width: 100% !important;
     grid-template-columns: 1fr !important;
     grid-template-areas:
       "avatar"
@@ -2467,7 +2490,10 @@ html[data-site-theme="gazi-dark"] .gazi-reveal.is-visible {
   html[data-site-theme="gazi-dark"] #header-wrapper > header h1 {
     text-align: center !important;
     justify-self: center !important;
-    width: 100% !important;
+    width: fit-content !important;
+    max-width: 100% !important;
+    font-size: clamp(1.45rem, 5.2vw, 2.15rem) !important;
+    white-space: normal !important;
     line-height: 1.15 !important;
   }
 
