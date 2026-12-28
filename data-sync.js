@@ -1168,6 +1168,13 @@
     }
   }
 
+  function markPageHydrated() {
+    try {
+      document.documentElement.classList.remove("hydrating-data");
+      document.documentElement.classList.add("data-ready");
+    } catch (e) {}
+  }
+
   // Master Render Flow: Instant 0ms cache first, then authoritative cloud fetch
   async function syncAndRender() {
     // 1. Instant cache render (0ms response)
@@ -1175,13 +1182,18 @@
     if (cached) {
       window.__portfolioData = cached;
       hydrateAllPages(cached);
+      markPageHydrated();
     }
 
     // 2. Fetch authoritative fresh cloud data
-    const fresh = await loadData();
-    if (fresh) {
-      window.__portfolioData = fresh;
-      hydrateAllPages(fresh);
+    try {
+      const fresh = await loadData();
+      if (fresh) {
+        window.__portfolioData = fresh;
+        hydrateAllPages(fresh);
+      }
+    } finally {
+      markPageHydrated();
     }
   }
 

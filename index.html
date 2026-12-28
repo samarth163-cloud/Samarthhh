@@ -61,8 +61,17 @@
         } catch (e) {
           document.documentElement.setAttribute("data-site-theme", "neo-brutalist");
         }
+        document.documentElement.classList.add("hydrating-data");
+        setTimeout(function() {
+          document.documentElement.classList.remove("hydrating-data");
+          document.documentElement.classList.add("data-ready");
+        }, 1800);
       })();
     </script>
+    <style>
+      html.hydrating-data body { opacity: 0 !important; }
+      html.data-ready body { opacity: 1 !important; transition: opacity 0.14s ease; }
+    </style>
 
     <title>Samarth's Portfolio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
