@@ -16,6 +16,22 @@
   <!-- JSZip & docx-preview Engine (for .docx) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js"></script>
+  <link rel="stylesheet" href="/themes/gazi-dark.css?v=2" />
+  <script>
+    (function() {
+      try {
+        const qp = new URLSearchParams(window.location.search).get("previewTheme");
+        let siteTheme = qp || localStorage.getItem("samarth_site_theme") || "";
+        if (!siteTheme) {
+          const cached = JSON.parse(localStorage.getItem("samarth_portfolio_data") || "{}");
+          siteTheme = (cached.general && cached.general.siteTheme) || "neo-brutalist";
+        }
+        document.documentElement.setAttribute("data-site-theme", siteTheme === "gazi-dark" ? "gazi-dark" : "neo-brutalist");
+      } catch (e) {
+        document.documentElement.setAttribute("data-site-theme", "neo-brutalist");
+      }
+    })();
+  </script>
 
   <style>
     * {

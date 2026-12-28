@@ -25,6 +25,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="/blog/blog.css" />
+  <link rel="stylesheet" href="/themes/gazi-dark.css?v=2" />
+  <script>
+    (function() {
+      try {
+        const qp = new URLSearchParams(window.location.search).get("previewTheme");
+        let st = qp || localStorage.getItem("samarth_site_theme") || "";
+        if (!st) {
+          const cached = JSON.parse(localStorage.getItem("samarth_portfolio_data") || "{}");
+          st = (cached.general && cached.general.siteTheme) || "neo-brutalist";
+        }
+        document.documentElement.setAttribute("data-site-theme", st === "gazi-dark" ? "gazi-dark" : "neo-brutalist");
+      } catch (e) {
+        document.documentElement.setAttribute("data-site-theme", "neo-brutalist");
+      }
+    })();
+  </script>
 
   <!-- Theme init -->
   <script>
@@ -59,6 +75,9 @@
         <button id="darkmode-toggle-id" class="darkmode-toggle" type="button" aria-label="Toggle dark mode" title="Toggle Theme">
           <i class="fas fa-sun light-icon"></i>
           <i class="fas fa-moon dark-icon"></i>
+        </button>
+        <button id="menu-toggle-id" class="menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+          <i class="fas fa-bars" aria-hidden="true"></i>
         </button>
       </div>
     </div>

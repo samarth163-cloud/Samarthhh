@@ -588,6 +588,7 @@
       link.classList.add("active");
       const targetPane = document.getElementById(targetTabId);
       if (targetPane) targetPane.classList.add("active");
+      document.body.classList.remove("mobile-sidebar-open");
       window.scrollTo({ top: 0, behavior: "smooth" });
 
       if (targetTabId === "tab-media") {
@@ -632,14 +633,32 @@
     }
 
     if (btnToggle) {
-      btnToggle.addEventListener("click", () => {
+      btnToggle.addEventListener("click", (e) => {
+        if (window.innerWidth <= 900 && document.documentElement.getAttribute("data-site-theme") === "gazi-dark") {
+          e.stopPropagation();
+          document.body.classList.toggle("mobile-sidebar-open");
+          return;
+        }
         const isCollapsed = document.body.classList.contains("sidebar-collapsed");
         setSidebarCollapsed(!isCollapsed);
       });
     }
 
+    document.addEventListener("click", (e) => {
+      if (document.body.classList.contains("mobile-sidebar-open")) {
+        const sidebarEl = document.getElementById("admin-sidebar");
+        if (sidebarEl && !sidebarEl.contains(e.target) && (!btnToggle || !btnToggle.contains(e.target))) {
+          document.body.classList.remove("mobile-sidebar-open");
+        }
+      }
+    });
+
     if (btnCollapseInner) {
       btnCollapseInner.addEventListener("click", () => {
+        if (window.innerWidth <= 900 && document.documentElement.getAttribute("data-site-theme") === "gazi-dark") {
+          document.body.classList.remove("mobile-sidebar-open");
+          return;
+        }
         setSidebarCollapsed(true);
       });
     }
@@ -762,6 +781,14 @@
     const activeId = getActiveSiteThemeId();
     const activeTheme = PORTFOLIO_THEMES.find((t) => t.id === activeId) || PORTFOLIO_THEMES[0];
 
+    try {
+      const qp = new URLSearchParams(window.location.search).get("previewTheme");
+      if (!qp) {
+        document.documentElement.setAttribute("data-site-theme", activeId);
+        localStorage.setItem("samarth_site_theme", activeId);
+      }
+    } catch (e) {}
+
     if (countBadge) countBadge.textContent = String(PORTFOLIO_THEMES.length);
     if (activeNameLabel) activeNameLabel.textContent = activeTheme.name;
     if (!grid) return;
@@ -831,15 +858,28 @@
           try {
             localStorage.setItem("samarth_site_theme", themeId);
           } catch (e) {}
+          document.documentElement.setAttribute("data-site-theme", themeId);
           showToast(`✨ Switched live site theme to "${targetTheme.name}"!`, "success");
           renderThemesTab();
         } else {
           state.general.siteTheme = prevThemeId;
+          document.documentElement.setAttribute("data-site-theme", prevThemeId);
           renderThemesTab();
         }
       });
     });
   }
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === "samarth_site_theme" && e.newValue && PORTFOLIO_THEMES.some((t) => t.id === e.newValue)) {
+      if (!new URLSearchParams(window.location.search).get("previewTheme")) {
+        document.documentElement.setAttribute("data-site-theme", e.newValue);
+        if (!state.general) state.general = {};
+        state.general.siteTheme = e.newValue;
+        renderThemesTab();
+      }
+    }
+  });
 
   // =========================================================================
   // TAB 1: PROJECTS
