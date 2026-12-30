@@ -1689,6 +1689,80 @@ footer .source-link {
   margin: 0 auto;
 }
 
+/* BEGIN TESTING: Footer Giant Cropped Wordmark (easy to remove) */
+footer:has(.footer-giant-wordmark-wrap) {
+  position: relative;
+  overflow: hidden;
+  padding: 3rem 1.5rem;
+}
+
+footer:has(.footer-giant-wordmark-wrap) > p,
+footer:has(.footer-giant-wordmark-wrap) > .source-link {
+  position: relative;
+  z-index: 1;
+}
+
+.footer-giant-wordmark-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: 0;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.footer-giant-wordmark {
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-family: "Anton", var(--font-heading, sans-serif);
+  font-size: clamp(4.2rem, 18.5vw, 18.5rem);
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  line-height: 0.8;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(17, 17, 17, 0.085);
+  transform: translateY(28%);
+  transition: color 0.35s ease;
+}
+
+html.dark .footer-giant-wordmark,
+body.dark .footer-giant-wordmark,
+[data-theme="dark"] .footer-giant-wordmark {
+  color: rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 600px) {
+  footer:has(.footer-giant-wordmark-wrap) {
+    padding: 1.5rem 1rem 3.1rem;
+  }
+
+  footer:has(.footer-giant-wordmark-wrap) p {
+    margin-bottom: 0.75rem;
+  }
+
+  .footer-giant-wordmark {
+    font-size: 22vw;
+    letter-spacing: 0.02em;
+    transform: translateY(12%);
+    color: rgba(17, 17, 17, 0.11);
+  }
+
+  html.dark .footer-giant-wordmark,
+  body.dark .footer-giant-wordmark,
+  [data-theme="dark"] .footer-giant-wordmark {
+    color: rgba(255, 255, 255, 0.1);
+  }
+}
+/* END TESTING: Footer Giant Cropped Wordmark */
+
 /* ==========================================================================
    CUSTOM CURSOR (RETRO BRUTALIST STYLE - PERFECTLY SYNCHRONIZED)
    ========================================================================== */
