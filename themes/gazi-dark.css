@@ -2627,13 +2627,25 @@ html[data-site-theme="gazi-dark"] .gazi-reveal.is-visible {
     transform: translateX(0) !important;
   }
 
-  html[data-site-theme="gazi-dark"] body.mobile-sidebar-open::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background: rgba(2, 12, 27, 0.65);
-    backdrop-filter: blur(4px);
-    z-index: 2100;
+  html[data-site-theme="gazi-dark"] .sidebar-mobile-backdrop,
+  html[data-site-theme="gazi-dark"] .notion-nav-backdrop {
+    background: rgba(2, 12, 27, 0.72) !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .sidebar-mobile-close-btn,
+  html[data-site-theme="gazi-dark"] .notion-nav-close-btn,
+  html[data-site-theme="gazi-dark"] .btn-mobile-notion-nav {
+    background: var(--color-bg-surface) !important;
+    color: var(--color-accent) !important;
+    border: 1px solid rgba(100, 255, 218, 0.35) !important;
+    border-radius: 9999px !important;
+    box-shadow: none !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .notion-posts-nav {
+    background: #0d1c33 !important;
+    border-right: 1px solid var(--color-border) !important;
+    box-shadow: 16px 0 40px rgba(2, 12, 27, 0.78) !important;
   }
 
   /* Hero stacked & strictly dead-centered on tablet/mobile */
@@ -2875,6 +2887,57 @@ html[data-site-theme="gazi-dark"] .gazi-reveal.is-visible {
   html[data-site-theme="gazi-dark"] .btn-resume-download {
     width: 100% !important;
     padding: 14px 20px !important;
+  }
+}
+
+/* Gazi Dark mobile Notion studio polish */
+@media (max-width: 992px) {
+  html[data-site-theme="gazi-dark"] .notion-posts-nav {
+    background: #0d1c33 !important;
+    border-right: 1px solid var(--color-border) !important;
+    box-shadow: 16px 0 40px rgba(2, 12, 27, 0.78) !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .notion-nav-backdrop {
+    background: rgba(2, 12, 27, 0.72) !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .btn-mobile-notion-nav,
+  html[data-site-theme="gazi-dark"] .notion-nav-close-btn {
+    background: var(--color-accent-tint) !important;
+    color: var(--color-accent) !important;
+    border: 1px solid rgba(100, 255, 218, 0.35) !important;
+    border-radius: 9999px !important;
+    box-shadow: none !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .notion-toolbar {
+    background: rgba(17, 34, 64, 0.96) !important;
+    border-bottom: 1px solid var(--color-border) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  html[data-site-theme="gazi-dark"] .admin-header {
+    padding: 10px 12px !important;
+    gap: 8px !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .admin-header .header-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    gap: 6px !important;
+  }
+
+  html[data-site-theme="gazi-dark"] .admin-header .header-actions .btn,
+  html[data-site-theme="gazi-dark"] #btn-global-sync {
+    padding: 6px 10px !important;
+    font-size: 11.5px !important;
+    min-height: 34px !important;
+    gap: 5px !important;
+    border-radius: 9999px !important;
+    box-shadow: none !important;
   }
 }
 

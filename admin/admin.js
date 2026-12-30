@@ -600,11 +600,24 @@
     });
   });
 
-  // Sidebar Collapse / Toggle
+  // Sidebar Collapse / Toggle (Desktop Collapse + Universal Mobile Slide-Out Drawer)
   function initSidebarToggle() {
     const btnToggle = document.getElementById("btn-toggle-sidebar");
     const btnCollapseInner = document.getElementById("btn-collapse-sidebar-inner");
+    const btnCloseMobile = document.getElementById("btn-close-sidebar-mobile");
+    const mobileBackdrop = document.getElementById("sidebar-mobile-backdrop");
     const SIDEBAR_PREF_KEY = "samarth_admin_sidebar_collapsed";
+
+    function isMobileViewport() {
+      return window.innerWidth <= 900;
+    }
+
+    function setMobileSidebarOpen(open) {
+      document.body.classList.toggle("mobile-sidebar-open", Boolean(open));
+      if (btnToggle) {
+        btnToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+    }
 
     function setSidebarCollapsed(collapsed) {
       if (collapsed) {
@@ -634,9 +647,9 @@
 
     if (btnToggle) {
       btnToggle.addEventListener("click", (e) => {
-        if (window.innerWidth <= 900 && document.documentElement.getAttribute("data-site-theme") === "gazi-dark") {
+        if (isMobileViewport()) {
           e.stopPropagation();
-          document.body.classList.toggle("mobile-sidebar-open");
+          setMobileSidebarOpen(!document.body.classList.contains("mobile-sidebar-open"));
           return;
         }
         const isCollapsed = document.body.classList.contains("sidebar-collapsed");
@@ -644,33 +657,78 @@
       });
     }
 
+    if (btnCloseMobile) {
+      btnCloseMobile.addEventListener("click", () => setMobileSidebarOpen(false));
+    }
+
+    if (mobileBackdrop) {
+      mobileBackdrop.addEventListener("click", () => setMobileSidebarOpen(false));
+    }
+
     document.addEventListener("click", (e) => {
       if (document.body.classList.contains("mobile-sidebar-open")) {
         const sidebarEl = document.getElementById("admin-sidebar");
         if (sidebarEl && !sidebarEl.contains(e.target) && (!btnToggle || !btnToggle.contains(e.target))) {
-          document.body.classList.remove("mobile-sidebar-open");
+          setMobileSidebarOpen(false);
         }
       }
     });
 
     if (btnCollapseInner) {
       btnCollapseInner.addEventListener("click", () => {
-        if (window.innerWidth <= 900 && document.documentElement.getAttribute("data-site-theme") === "gazi-dark") {
-          document.body.classList.remove("mobile-sidebar-open");
+        if (isMobileViewport()) {
+          setMobileSidebarOpen(false);
           return;
         }
         setSidebarCollapsed(true);
       });
     }
 
-    // Keyboard shortcut: Ctrl+B or Cmd+B
+    // Mobile Notion Blog Articles Drawer
+    const btnMobileNotionNav = document.getElementById("btn-mobile-notion-nav");
+    const btnCloseNotionNav = document.getElementById("btn-close-notion-nav");
+    const notionNavBackdrop = document.getElementById("notion-nav-backdrop");
+
+    if (btnMobileNotionNav) {
+      btnMobileNotionNav.addEventListener("click", (e) => {
+        e.stopPropagation();
+        document.body.classList.toggle("notion-nav-open");
+      });
+    }
+    if (btnCloseNotionNav) {
+      btnCloseNotionNav.addEventListener("click", () => document.body.classList.remove("notion-nav-open"));
+    }
+    if (notionNavBackdrop) {
+      notionNavBackdrop.addEventListener("click", () => document.body.classList.remove("notion-nav-open"));
+    }
+
+    // Close mobile drawers on resize up to desktop
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 900) {
+        setMobileSidebarOpen(false);
+      }
+      if (window.innerWidth > 992) {
+        document.body.classList.remove("notion-nav-open");
+      }
+    });
+
+    // Keyboard shortcut: Ctrl+B / Cmd+B + Escape to close drawers
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        setMobileSidebarOpen(false);
+        document.body.classList.remove("notion-nav-open");
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
         const activeTag = document.activeElement ? document.activeElement.tagName : "";
         if (activeTag === "INPUT" || activeTag === "TEXTAREA" || document.activeElement?.isContentEditable) {
           return;
         }
         e.preventDefault();
+        if (isMobileViewport()) {
+          setMobileSidebarOpen(!document.body.classList.contains("mobile-sidebar-open"));
+          return;
+        }
         const isCollapsed = document.body.classList.contains("sidebar-collapsed");
         setSidebarCollapsed(!isCollapsed);
       }
@@ -4705,6 +4763,9 @@
             if (targetId && targetId !== currentArticleId) {
               currentArticleId = targetId;
               renderBlogTab();
+            }
+            if (window.innerWidth <= 992) {
+              document.body.classList.remove("notion-nav-open");
             }
           });
         });

@@ -158,10 +158,10 @@
 
       <div class="header-actions">
         <a href="/" target="_blank" class="btn btn-sm" title="View Live Portfolio">
-          <i class="fas fa-globe"></i> View Portfolio ↗
+          <i class="fas fa-globe"></i> <span class="hdr-label-desktop">View Portfolio ↗</span><span class="hdr-label-mobile">Site</span>
         </a>
         <a href="/resume/" target="_blank" class="btn btn-sm" title="View Live Resume">
-          <i class="fas fa-file-lines"></i> View Resume ↗
+          <i class="fas fa-file-lines"></i> <span class="hdr-label-desktop">View Resume ↗</span><span class="hdr-label-mobile">Resume</span>
         </a>
         <button class="btn btn-sm" id="btn-theme-toggle" type="button" title="Toggle Dark/Light Mode">
           <i id="theme-toggle-icon" class="fas fa-moon"></i>
@@ -173,17 +173,19 @@
         </button>
         <button class="btn" id="btn-global-sync" type="button" style="background: #00ff88; color: #000; font-weight: 800; border: 2.5px solid #000; box-shadow: 3px 3px 0 #000; display: inline-flex; align-items: center; gap: 6px;" title="Deploy edits to all devices and live website">
           <i class="fas fa-cloud-arrow-up"></i>
-          <span>Deploy to All Devices 🌐</span>
+          <span class="hdr-label-desktop">Deploy to All Devices 🌐</span><span class="hdr-label-mobile">Deploy</span>
         </button>
-        <button class="btn btn-sm btn-danger" id="btn-logout" type="button" title="Logout from Admin">
+        <button class="btn btn-sm btn-danger" id="btn-logout" type="button" title="Logout from Admin" aria-label="Logout">
           <i class="fas fa-right-from-bracket"></i>
-          <span>Logout</span>
+          <span class="hdr-label-desktop">Logout</span>
         </button>
       </div>
     </header>
 
   <!-- Layout (Sidebar + Main) -->
   <div class="admin-layout">
+    <!-- Mobile Sidebar Drawer Backdrop (All Themes) -->
+    <div class="sidebar-mobile-backdrop" id="sidebar-mobile-backdrop" aria-hidden="true"></div>
     
     <!-- Sidebar -->
     <aside class="admin-sidebar" id="admin-sidebar">
@@ -191,6 +193,9 @@
         <span class="nav-section-title">Control Modules</span>
         <button type="button" class="sidebar-collapse-btn" id="btn-collapse-sidebar-inner" title="Collapse Sidebar (Ctrl+B)" aria-label="Collapse Sidebar">
           <i class="fas fa-chevron-left"></i>
+        </button>
+        <button type="button" class="sidebar-mobile-close-btn" id="btn-close-sidebar-mobile" title="Close Menu" aria-label="Close Sidebar">
+          <i class="fas fa-xmark"></i>
         </button>
       </div>
       <ul class="admin-nav">
@@ -1170,12 +1175,19 @@
         </div>
 
         <div class="notion-studio-container">
+          <!-- Mobile Backdrop for Notion Articles Drawer -->
+          <div class="notion-nav-backdrop" id="notion-nav-backdrop" aria-hidden="true"></div>
           
           <!-- LEFT COLUMN: Post Navigator / Sidebar -->
-          <div class="notion-posts-nav">
+          <div class="notion-posts-nav" id="notion-posts-nav">
             <div class="notion-nav-header">
-              <div class="notion-nav-title">
-                <i class="fas fa-book-bookmark"></i> All Articles (<span id="notion-nav-total-count">0</span>)
+              <div class="notion-nav-title-row">
+                <div class="notion-nav-title">
+                  <i class="fas fa-book-bookmark"></i> All Articles (<span id="notion-nav-total-count">0</span>)
+                </div>
+                <button type="button" class="btn btn-sm notion-nav-close-btn" id="btn-close-notion-nav" aria-label="Close Articles List">
+                  <i class="fas fa-xmark"></i>
+                </button>
               </div>
               <input type="text" id="notion-posts-search" class="form-input" placeholder="Search by title or tag..." />
               <!-- CMS Lifecycle Filter Tabs -->
@@ -1202,6 +1214,9 @@
             <!-- Editor Top Control Bar -->
             <div class="notion-editor-topbar">
               <div class="topbar-left">
+                <button type="button" class="btn btn-sm btn-mobile-notion-nav" id="btn-mobile-notion-nav" aria-label="Open Articles List">
+                  <i class="fas fa-bars"></i> <span>Articles</span>
+                </button>
                 <span class="badge" style="background: var(--accent-red); color: #fff; font-size: 11px;" id="notion-active-status-badge">Editing: Article</span>
                 <span class="notion-status-badge status-draft" id="notion-active-lifecycle-pill"><i class="fas fa-circle" style="font-size: 7px;"></i> DRAFT</span>
                 <span class="notion-stats-pill" id="notion-word-counter"><i class="fas fa-pen-nib"></i> 0 words</span>
