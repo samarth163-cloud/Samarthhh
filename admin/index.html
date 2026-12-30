@@ -1140,13 +1140,27 @@
             <h2><i class="fas fa-feather-pointed" style="color: var(--accent-red); margin-right: 6px;"></i> Blog &amp; Notion Studio</h2>
             <p>Write, edit, and publish rich Notion-style blog posts. Manage articles, markdown formatting, and featured highlights.</p>
           </div>
-          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
             <button class="btn btn-primary" id="btn-create-new-blog" type="button">
               <i class="fas fa-plus"></i> New Blog Post
+            </button>
+            <button class="btn btn-sm" id="btn-import-md-blog" type="button" title="Import a Markdown (.md) post with optional YAML frontmatter">
+              <i class="fas fa-file-import"></i> Import .md
+            </button>
+            <button class="btn btn-sm" id="btn-export-md-blog" type="button" title="Export the active article as Markdown (.md)">
+              <i class="fab fa-markdown"></i> Export .md
+            </button>
+            <button class="btn btn-sm" id="btn-import-json-blog" type="button" title="Import blog posts from a JSON file">
+              <i class="fas fa-upload"></i> Import JSON
+            </button>
+            <button class="btn btn-sm" id="btn-export-json-blog" type="button" title="Export all blog posts as JSON backup">
+              <i class="fas fa-download"></i> Export JSON
             </button>
             <a href="/blog/" target="_blank" class="btn btn-yellow">
               <i class="fas fa-arrow-up-right-from-square"></i> View Live Blog ↗
             </a>
+            <input type="file" id="input-import-md-blog" accept=".md,.markdown,.txt" style="display: none;" />
+            <input type="file" id="input-import-json-blog" accept=".json,application/json" style="display: none;" />
           </div>
         </div>
 
@@ -1187,6 +1201,7 @@
                 <span class="notion-status-badge status-draft" id="notion-active-lifecycle-pill"><i class="fas fa-circle" style="font-size: 7px;"></i> DRAFT</span>
                 <span class="notion-stats-pill" id="notion-word-counter"><i class="fas fa-pen-nib"></i> 0 words</span>
                 <span class="notion-stats-pill" id="notion-reading-pill"><i class="far fa-clock"></i> 1 min read</span>
+                <span class="notion-stats-pill notion-autosave-pill is-saved" id="notion-autosave-pill"><i class="fas fa-check-circle"></i> Synced</span>
               </div>
 
               <div class="topbar-center">
@@ -1219,32 +1234,35 @@
             <!-- CANVAS VIEW (The Notion Document) -->
             <div class="notion-document-card" id="notion-canvas-wrapper">
               
-              <!-- Notion Page Cover Box -->
-              <div class="notion-cover-wrapper" id="notion-cover-container" style="display: none;">
-                <img id="notion-cover-image-preview" src="" alt="Cover Banner" onerror="this.style.opacity='0'" onload="this.style.opacity='1'" />
-                <div class="notion-cover-actions">
-                  <div class="cover-dropdown-wrapper" style="position: relative; display: inline-block;">
+              <!-- Notion Page Cover Zone (Popover sits OUTSIDE hidden container so Add Cover always works) -->
+              <div class="notion-cover-zone" id="notion-cover-zone" style="position: relative;">
+                <div class="notion-cover-wrapper" id="notion-cover-container" style="display: none;">
+                  <img id="notion-cover-image-preview" src="" alt="Cover Banner" onerror="this.src='/assets/blog/default-cover.svg'" onload="this.style.opacity='1'" />
+                  <div class="notion-cover-actions">
                     <button type="button" class="notion-cover-btn" id="btn-trigger-cover-upload" title="Change or replace cover image">
                       <i class="fas fa-image"></i> Change Cover
                     </button>
-                    <div class="cover-options-popover" id="cover-options-popover" style="display: none;">
-                      <button type="button" class="cover-popover-item" id="btn-cover-opt-upload"><i class="fas fa-arrow-up-from-bracket"></i> Upload from Device</button>
-                      <button type="button" class="cover-popover-item" id="btn-cover-opt-media"><i class="fas fa-cloud"></i> Select from Cloud Media</button>
-                      <button type="button" class="cover-popover-item" id="btn-cover-opt-url"><i class="fas fa-link"></i> Enter Image URL</button>
-                    </div>
+                    <button type="button" class="notion-cover-btn" id="btn-remove-cover" title="Remove custom cover image">
+                      <i class="fas fa-trash"></i> Remove Cover
+                    </button>
                   </div>
-                  <button type="button" class="notion-cover-btn" id="btn-remove-cover" title="Remove cover image">
-                    <i class="fas fa-trash"></i> Remove Cover
+                </div>
+
+                <!-- When no cover is set, show a clean Add Cover trigger -->
+                <div class="notion-add-cover-bar" id="notion-add-cover-bar">
+                  <button type="button" class="btn-notion-add-cover" id="btn-show-add-cover">
+                    <i class="fas fa-plus"></i> Add Cover Image
                   </button>
                 </div>
-                <input type="file" id="notion-cover-file-input" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml" style="display: none;" />
-              </div>
 
-              <!-- When no cover is set, show a clean Add Cover trigger -->
-              <div class="notion-add-cover-bar" id="notion-add-cover-bar">
-                <button type="button" class="btn-notion-add-cover" id="btn-show-add-cover">
-                  <i class="fas fa-plus"></i> Add Cover Image
-                </button>
+                <!-- Shared Popover: Works for both Add Cover and Change Cover -->
+                <div class="cover-options-popover" id="cover-options-popover" style="display: none; position: absolute; top: 44px; right: 16px; z-index: 50;">
+                  <button type="button" class="cover-popover-item" id="btn-cover-opt-upload"><i class="fas fa-arrow-up-from-bracket"></i> Upload from Device</button>
+                  <button type="button" class="cover-popover-item" id="btn-cover-opt-media"><i class="fas fa-cloud"></i> Select from Cloud Media</button>
+                  <button type="button" class="cover-popover-item" id="btn-cover-opt-url"><i class="fas fa-link"></i> Enter Image URL</button>
+                  <button type="button" class="cover-popover-item" id="btn-cover-opt-default"><i class="fas fa-wand-magic-sparkles"></i> Use Default Cover</button>
+                </div>
+                <input type="file" id="notion-cover-file-input" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml" style="display: none;" />
               </div>
 
               <!-- Main Document Header -->
@@ -1291,6 +1309,19 @@
                       <img src="https://npzqpcagdtnfuqhyngro.supabase.co/storage/v1/object/public/portfolio-assets/assets/profile/1.jpg" alt="Author" style="width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border-color); object-fit: cover;" onerror="this.src='/favicon.ico'" />
                       <span style="font-family: var(--font-display); font-weight: 700; font-size: 13px;">Samarth Haveliwala</span>
                       <span class="badge" style="font-size: 9px; padding: 2px 5px; background: var(--tag-bg); color: var(--text-muted); border: 1px solid var(--border-color);">Admin</span>
+                    </div>
+                  </div>
+
+                  <div class="notion-prop-row">
+                    <span class="prop-label"><i class="fas fa-layer-group"></i> Post Type</span>
+                    <div class="prop-value">
+                      <select id="notion-prop-type-select" class="form-select prop-input" style="font-family: var(--font-mono); font-weight: 700;">
+                        <option value="article">📄 Article</option>
+                        <option value="tutorial">💡 Tutorial</option>
+                        <option value="devlog">🎮 Devlog</option>
+                        <option value="project-log">🛠️ Project Log</option>
+                        <option value="notes">📌 Notes / TIL</option>
+                      </select>
                     </div>
                   </div>
 

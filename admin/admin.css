@@ -4512,6 +4512,71 @@ body.dark .sub-item-card.is-hidden {
   transform: scale(1.1);
 }
 
+/* Blog Studio Upgrades: Post Type Badge, Auto-Save Pill & Reorder Buttons */
+.notion-autosave-pill {
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.notion-autosave-pill.is-saving {
+  color: #f59e0b !important;
+  border-color: #f59e0b !important;
+}
+
+.notion-autosave-pill.is-saved {
+  color: #24b47e !important;
+  border-color: #24b47e !important;
+}
+
+.notion-autosave-pill.is-error {
+  color: #ef4444 !important;
+  border-color: #ef4444 !important;
+}
+
+.notion-card-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  background: rgba(59, 130, 246, 0.14);
+  color: #2563eb;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+}
+
+body.dark .notion-card-type-badge {
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.2);
+}
+
+.btn-card-move-post {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 2px 4px;
+  font-size: 10px;
+  border-radius: 3px;
+  line-height: 1;
+}
+
+.btn-card-move-post:hover:not(:disabled) {
+  background: var(--tag-bg);
+  color: var(--text-main);
+}
+
+.btn-card-move-post:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+.notion-cover-zone {
+  position: relative;
+}
+
 /* ==========================================================================
    PORTFOLIO THEMES STUDIO
    ========================================================================== */

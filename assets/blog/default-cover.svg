@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0a192f"/>
+      <stop offset="55%" stop-color="#112240"/>
+      <stop offset="100%" stop-color="#0d1b2a"/>
+    </linearGradient>
+    <radialGradient id="glowMint" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(960 150) rotate(135) scale(420 340)">
+      <stop offset="0%" stop-color="#64ffda" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#64ffda" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowBlue" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(220 520) rotate(30) scale(380 280)">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#233554" stroke-width="1" stroke-opacity="0.65"/>
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bgGrad)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#glowMint)"/>
+  <rect width="1200" height="630" fill="url(#glowBlue)"/>
+
+  <!-- Subtle outer frame -->
+  <rect x="36" y="36" width="1128" height="558" rx="20" stroke="#233554" stroke-width="2" fill="none"/>
+
+  <!-- Decorative terminal/editor card on right -->
+  <g transform="translate(760, 155)">
+    <rect width="330" height="270" rx="16" fill="#0a192f" fill-opacity="0.88" stroke="#233554" stroke-width="2"/>
+    <rect width="330" height="44" rx="16" fill="#172a46"/>
+    <rect y="28" width="330" height="16" fill="#172a46"/>
+    <circle cx="28" cy="22" r="6" fill="#f87171"/>
+    <circle cx="50" cy="22" r="6" fill="#ffd166"/>
+    <circle cx="72" cy="22" r="6" fill="#64ffda"/>
+    <rect x="30" y="74" width="110" height="12" rx="6" fill="#64ffda" fill-opacity="0.85"/>
+    <rect x="30" y="106" width="250" height="10" rx="5" fill="#ccd6f6" fill-opacity="0.32"/>
+    <rect x="30" y="128" width="215" height="10" rx="5" fill="#8892b0" fill-opacity="0.35"/>
+    <rect x="30" y="150" width="235" height="10" rx="5" fill="#8892b0" fill-opacity="0.28"/>
+    <rect x="30" y="184" width="180" height="10" rx="5" fill="#38bdf8" fill-opacity="0.45"/>
+    <rect x="30" y="206" width="140" height="10" rx="5" fill="#8892b0" fill-opacity="0.25"/>
+    <rect x="176" y="206" width="8" height="12" rx="2" fill="#64ffda"/>
+    <rect x="30" y="236" width="76" height="16" rx="8" fill="#64ffda" fill-opacity="0.14" stroke="#64ffda" stroke-opacity="0.45"/>
+  </g>
+
+  <!-- Eyebrow pill -->
+  <g transform="translate(96, 175)">
+    <rect width="216" height="40" rx="20" fill="#64ffda" fill-opacity="0.12" stroke="#64ffda" stroke-opacity="0.45" stroke-width="1.5"/>
+    <circle cx="24" cy="20" r="5" fill="#64ffda"/>
+    <text x="40" y="26" fill="#64ffda" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="1.6">BLOG // DEVLOG</text>
+  </g>
+
+  <!-- Main Heading -->
+  <text x="96" y="294" fill="#e6f1ff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="62" font-weight="800" letter-spacing="-1.5">Notes, Guides</text>
+  <text x="96" y="366" fill="#ccd6f6" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="62" font-weight="800" letter-spacing="-1.5">&amp; <tspan fill="#64ffda">Build Logs.</tspan></text>
+
+  <!-- Subtitle -->
+  <text x="96" y="424" fill="#8892b0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="24" font-weight="500">Software engineering, games, hardware &amp; web experiments</text>
+
+  <!-- Footer Signature -->
+  <line x1="96" y1="504" x2="680" y2="504" stroke="#233554" stroke-width="1.5"/>
+  <text x="96" y="544" fill="#ccd6f6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700">&gt;_ Samarth Haveliwala</text>
+  <text x="392" y="544" fill="#64ffda" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" opacity="0.85">• samarth.dev/blog</text>
+</svg>

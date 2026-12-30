@@ -87,11 +87,12 @@
 
     <article id="article-container">
       <div class="article-cover" id="article-cover-box" style="display: none;">
-        <img id="article-cover-img" src="" alt="" loading="eager" onerror="this.src='/favicon.ico'" />
+        <img id="article-cover-img" src="/assets/blog/default-cover.svg" alt="" loading="eager" onerror="this.onerror=null;this.src='/assets/blog/default-cover.svg'" />
       </div>
 
       <header class="article-header">
         <div class="article-meta-row">
+          <span class="blog-type-badge" id="article-type-badge" data-blog-type="article" style="display: none;">Article</span>
           <span class="meta-item" id="article-date"><i class="far fa-calendar-alt"></i> Loading date...</span>
           <span class="meta-dot">•</span><span class="readingTime" id="article-reading-time"><i class="far fa-clock"></i> Reading time</span>
           <span class="meta-dot">•</span><div class="post-tags" id="article-tags"></div>
@@ -216,13 +217,20 @@
 
         const coverBox = document.getElementById("article-cover-box");
         const coverImg = document.getElementById("article-cover-img");
-        const coverSrc = post.coverImage || post.image;
-        if (coverSrc && coverBox && coverImg) {
+        const DEFAULT_COVER = "/assets/blog/default-cover.svg";
+        const TYPE_LABELS = { article: "Article", tutorial: "Tutorial", devlog: "Devlog", "project-log": "Project Log", notes: "Notes" };
+        const typeBadgeEl = document.getElementById("article-type-badge");
+        if (typeBadgeEl) {
+          const postType = String(post.type || "article").trim().toLowerCase();
+          typeBadgeEl.setAttribute("data-blog-type", postType);
+          typeBadgeEl.textContent = TYPE_LABELS[postType] || "Article";
+          typeBadgeEl.style.display = "inline-flex";
+        }
+        const coverSrc = (post.coverImage || post.image || "").trim() || DEFAULT_COVER;
+        if (coverBox && coverImg) {
           coverBox.style.display = "block";
           coverImg.src = coverSrc.startsWith("http") || coverSrc.startsWith("data:") || coverSrc.startsWith("/") ? coverSrc : "/" + coverSrc;
           coverImg.alt = post.title || "";
-        } else if (coverBox) {
-          coverBox.style.display = "none";
         }
 
         const contentEl = document.getElementById("article-content");

@@ -1,0 +1,25 @@
+[
+  {
+    "id": "post-sample-tutorial-001",
+    "type": "tutorial",
+    "icon": "💡",
+    "title": "Sample Tutorial: Importing JSON Posts into Blog Studio",
+    "slug": "sample-tutorial-importing-json-posts",
+    "url": "/blog/sample-tutorial-importing-json-posts/",
+    "description": "Ready-to-import JSON template showing every supported field in the Blog Studio schema.",
+    "date": "December 30, 2026",
+    "readingTime": "2 min read",
+    "coverImage": "/assets/blog/default-cover.svg",
+    "image": "/assets/blog/default-cover.svg",
+    "tags": ["tutorial", "tech", "web"],
+    "status": "draft",
+    "featured": false,
+    "author": {
+      "name": "Samarth Haveliwala",
+      "avatar": "https://npzqpcagdtnfuqhyngro.supabase.co/storage/v1/object/public/portfolio-assets/assets/profile/1.jpg",
+      "bio": "Developer building open-source software, games, and hardware — from custom cameras to interactive web platforms.",
+      "github": "https://github.com/samarth163-cloud"
+    },
+    "contentHtml": "<h2>Overview</h2><p>This JSON file follows the exact schema used by <strong>portfolio_data.data.blog[]</strong>.</p><ul><li>Use <code>Import .md</code> for Markdown files with frontmatter.</li><li>Use <code>Export .md</code> to back up any article as portable Markdown.</li><li>Use <code>Export JSON</code> to export your entire blog archive.</li></ul><blockquote><p><strong>Note:</strong> Imported posts default to <code>draft</code> status until you click <strong>Publish</strong>.</p></blockquote>"
+  }
+]

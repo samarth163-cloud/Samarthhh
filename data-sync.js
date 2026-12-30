@@ -13,6 +13,49 @@
 
   const DEFAULT_SUPABASE_URL = "https://npzqpcagdtnfuqhyngro.supabase.co";
   const DEFAULT_SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5wenFwY2FnZHRuZnVxaHluZ3JvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxMjEzOTEsImV4cCI6MjEwODY5NzM5MX0.N20yyXXnX-ddUDo43ynQOe6f0r6ZoeK4w1MUpPzs37Y";
+  const DEFAULT_BLOG_COVER = "/assets/blog/default-cover.svg";
+  const BLOG_TYPE_LABELS = {
+    article: "Article",
+    tutorial: "Tutorial",
+    devlog: "Devlog",
+    "project-log": "Project Log",
+    notes: "Notes"
+  };
+
+  function getBlogTypeLabel(type) {
+    const key = String(type || "article").trim().toLowerCase();
+    return BLOG_TYPE_LABELS[key] || "Article";
+  }
+
+  function ensureBlogTypeBadgeStyles() {
+    if (typeof document === "undefined" || document.getElementById("blog-type-badge-style")) return;
+    const style = document.createElement("style");
+    style.id = "blog-type-badge-style";
+    style.textContent = `
+      .blog-type-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 8px;
+        border: 1.5px solid #000;
+        border-radius: 4px;
+        background: #fef08a;
+        color: #111827;
+        font-family: "Space Mono", monospace;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        line-height: 1.3;
+        vertical-align: middle;
+      }
+      .blog-type-badge[data-blog-type="tutorial"] { background: #bfdbfe; }
+      .blog-type-badge[data-blog-type="devlog"] { background: #bbf7d0; }
+      .blog-type-badge[data-blog-type="project-log"] { background: #ddd6fe; }
+      .blog-type-badge[data-blog-type="notes"] { background: #fde68a; }
+    `;
+    document.head.appendChild(style);
+  }
 
   let broadcastChannel = null;
   try {
@@ -428,6 +471,7 @@
 
     // 4. Blog Posts Showcase on Homepage (Only Live Published Posts)
     if (Array.isArray(data.blog) && data.blog.length > 0) {
+      ensureBlogTypeBadgeStyles();
       const blogCardsContainer = document.querySelector("#blog .blog-cards");
       if (blogCardsContainer) {
         const livePosts = data.blog.filter(b => b.status === "published" || !b.status);
@@ -437,16 +481,19 @@
             const tags = Array.isArray(b.tags)
               ? b.tags.map((t) => `<span>${escapeHtml(t)}</span>`).join("")
               : "";
-            const blogImg = formatImageUrl(b.image || b.coverImage || "", data._updatedAt);
+            const rawCover = (b.image || b.coverImage || "").trim();
+            const blogImg = formatImageUrl(rawCover || DEFAULT_BLOG_COVER, data._updatedAt);
+            const postType = String(b.type || "article").trim().toLowerCase();
+            const typeLabel = getBlogTypeLabel(postType);
             const postHref = isLocalStatic
               ? `/blog/view.html?slug=${encodeURIComponent(b.slug || "")}`
               : (b.url || `/blog/${encodeURIComponent(b.slug || "")}/`);
             return `
-            <article class="blog-card" data-blog-id="${escapeHtml(b.id || "")}">
+            <article class="blog-card" data-blog-id="${escapeHtml(b.id || "")}" data-blog-type="${escapeHtml(postType)}">
               <a href="${escapeHtml(postHref)}" class="blog-card-link" aria-label="Read ${escapeHtml(b.title || "")}">
-                <img src="${escapeHtml(blogImg)}" alt="${escapeHtml(b.title || "")}" loading="lazy" onerror="this.src='/favicon.ico'" />
+                <img src="${escapeHtml(blogImg)}" alt="${escapeHtml(b.title || "")}" loading="lazy" onerror="this.onerror=null;this.src='${DEFAULT_BLOG_COVER}'" />
                 <div class="blog-card-content">
-                  <p class="blog-date">${escapeHtml(b.date || "")}</p>
+                  <p class="blog-date">${escapeHtml(b.date || "")} <span class="blog-type-badge" data-blog-type="${escapeHtml(postType)}" style="margin-left:6px;">${escapeHtml(typeLabel)}</span></p>
                   <h3>${escapeHtml(b.title || "")}</h3>
                   <p>${escapeHtml(b.description || "")}</p>
                   <div class="blog-tags" aria-label="Post tags">${tags}</div>
@@ -858,12 +905,16 @@
       };
     }
 
+    ensureBlogTypeBadgeStyles();
     postsContainer.innerHTML = livePosts
       .map((b) => {
         const tags = Array.isArray(b.tags) ? b.tags : (b.tags ? String(b.tags).split(",").map(t => t.trim()) : []);
         const tagsHtml = tags.map((t) => `<span class="tag">#${escapeHtml(t)}</span>`).join(" ");
         const tagDataAttr = tags.join(",");
-        const blogImg = formatImageUrl(b.image || b.coverImage || "/assets/blog/how-i-won-my-first-game-jam.png", data._updatedAt);
+        const rawCover = (b.image || b.coverImage || "").trim();
+        const blogImg = formatImageUrl(rawCover || DEFAULT_BLOG_COVER, data._updatedAt);
+        const postType = String(b.type || "article").trim().toLowerCase();
+        const typeLabel = getBlogTypeLabel(postType);
         const isLocalStatic = typeof window !== "undefined" && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
         const postUrl = isLocalStatic
           ? `/blog/view.html?slug=${encodeURIComponent(b.slug || "")}`
@@ -871,15 +922,16 @@
         const iconPrefix = b.icon ? `${escapeHtml(b.icon)} ` : "";
 
         return `
-        <article class="blog-card" data-tags="${escapeHtml(tagDataAttr)}">
+        <article class="blog-card" data-tags="${escapeHtml(tagDataAttr)}" data-blog-type="${escapeHtml(postType)}">
           <a href="${escapeHtml(postUrl)}" class="card-link" aria-label="Read ${escapeHtml(b.title || "")}">
             <div class="card-layout">
               <div class="image-container">
-                <img src="${escapeHtml(blogImg)}" alt="${escapeHtml(b.title || "")}" class="post-image" loading="lazy" width="584" height="332" onerror="this.src='/favicon.ico'" />
+                <img src="${escapeHtml(blogImg)}" alt="${escapeHtml(b.title || "")}" class="post-image" loading="lazy" width="584" height="332" onerror="this.onerror=null;this.src='${DEFAULT_BLOG_COVER}'" />
               </div>
               <div class="card-content">
                 <div>
                   <div class="card-header-meta">
+                    <span class="blog-type-badge" data-blog-type="${escapeHtml(postType)}">${escapeHtml(typeLabel)}</span>
                     <span class="post-date"><i class="far fa-calendar-alt"></i> ${escapeHtml(b.date || "")}</span>
                     <span class="reading-time"><i class="far fa-clock"></i> ${escapeHtml(b.readingTime || "5 min read")}</span>
                   </div>
@@ -968,16 +1020,38 @@
       tagsContainer.innerHTML = post.tags.map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join(" ");
     }
 
-    // Update Cover Image Box
+    // Update Blog Post Type Badge
+    ensureBlogTypeBadgeStyles();
+    const postType = String(post.type || "article").trim().toLowerCase();
+    const typeLabel = getBlogTypeLabel(postType);
+    let typeBadgeEl = document.getElementById("article-type-badge");
+    if (!typeBadgeEl) {
+      const metaRow = document.querySelector(".article-meta-row") || document.querySelector(".article-header");
+      if (metaRow) {
+        typeBadgeEl = document.createElement("span");
+        typeBadgeEl.id = "article-type-badge";
+        typeBadgeEl.className = "blog-type-badge";
+        metaRow.prepend(typeBadgeEl);
+      }
+    }
+    if (typeBadgeEl) {
+      typeBadgeEl.setAttribute("data-blog-type", postType);
+      typeBadgeEl.textContent = typeLabel;
+      typeBadgeEl.style.display = "inline-flex";
+    }
+
+    // Update Cover Image Box (always fall back to branded SVG default cover)
     const coverBox = document.getElementById("article-cover-box") || document.querySelector(".article-cover");
     const coverImg = document.getElementById("article-cover-img") || (coverBox ? coverBox.querySelector("img") : null);
-    const activeCover = post.coverImage || post.image;
-    if (coverImg && activeCover) {
+    const activeCover = (post.coverImage || post.image || "").trim() || DEFAULT_BLOG_COVER;
+    if (coverImg) {
+      coverImg.onerror = function () {
+        this.onerror = null;
+        this.src = DEFAULT_BLOG_COVER;
+      };
       coverImg.src = formatImageUrl(activeCover, data._updatedAt);
       coverImg.alt = post.title || "";
       if (coverBox) coverBox.style.display = "block";
-    } else if (coverBox && !activeCover) {
-      coverBox.style.display = "none";
     }
 
     // Update Content

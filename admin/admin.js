@@ -3532,6 +3532,325 @@
     github: "https://github.com/samarth163-cloud"
   };
 
+  const DEFAULT_BLOG_COVER = "/assets/blog/default-cover.svg";
+  const BLOG_TYPE_LABELS = {
+    article: "Article",
+    tutorial: "Tutorial",
+    devlog: "Devlog",
+    "project-log": "Project Log",
+    notes: "Notes"
+  };
+
+  let blogAutoSaveTimer = null;
+  function setNotionAutoSaveState(status, label) {
+    const pill = document.getElementById("notion-autosave-pill");
+    if (!pill) return;
+    pill.classList.remove("is-saving", "is-saved", "is-error");
+    if (status === "saving") {
+      pill.classList.add("is-saving");
+      pill.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${escapeHtml(label || "Saving...")}`;
+    } else if (status === "unsaved") {
+      pill.classList.add("is-saving");
+      pill.innerHTML = `<i class="fas fa-circle" style="font-size:7px;"></i> ${escapeHtml(label || "Unsaved")}`;
+    } else if (status === "error") {
+      pill.classList.add("is-error");
+      pill.innerHTML = `<i class="fas fa-triangle-exclamation"></i> ${escapeHtml(label || "Save failed")}`;
+    } else {
+      pill.classList.add("is-saved");
+      pill.innerHTML = `<i class="fas fa-check-circle"></i> ${escapeHtml(label || "Synced")}`;
+    }
+  }
+
+  function triggerAutoSave(immediate = false) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+
+    if (blogAutoSaveTimer) clearTimeout(blogAutoSaveTimer);
+    setNotionAutoSaveState("unsaved", "Unsaved");
+
+    const runSave = async () => {
+      setNotionAutoSaveState("saving", "Saving...");
+      const ok = await performMasterSave();
+      setNotionAutoSaveState(ok ? "saved" : "error", ok ? "Synced" : "Save failed");
+    };
+
+    if (immediate) {
+      runSave();
+    } else {
+      blogAutoSaveTimer = setTimeout(runSave, 1800);
+    }
+  }
+
+  function ensureUniqueBlogSlug(rawSlug, excludeId = null) {
+    const base = String(rawSlug || "article")
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, "-")
+      .replace(/^-+|-+$/g, "") || `article-${Date.now().toString().slice(-4)}`;
+    const existing = new Set(
+      (state.blog || [])
+        .filter(p => p.id !== excludeId)
+        .map(p => String(p.slug || "").toLowerCase())
+    );
+    if (!existing.has(base)) return base;
+    let i = 2;
+    while (existing.has(`${base}-${i}`)) i++;
+    return `${base}-${i}`;
+  }
+
+  function normalizeBlogPost(raw, fallbackIdx = 0) {
+    const now = new Date();
+    const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const dateStr = `${monthNames[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+    const id = raw.id || ("post-" + (Date.now() + fallbackIdx));
+    const title = String(raw.title || "Untitled Article").trim() || "Untitled Article";
+    const slug = ensureUniqueBlogSlug(raw.slug || title, id);
+    const type = BLOG_TYPE_LABELS[raw.type] ? raw.type : "article";
+    const status = ["draft", "published", "archived"].includes(raw.status) ? raw.status : "draft";
+    const cover = String(raw.coverImage || raw.image || "").trim() || DEFAULT_BLOG_COVER;
+    const tags = Array.isArray(raw.tags)
+      ? raw.tags.map(t => String(t).trim().replace(/^#/, "").toLowerCase()).filter(Boolean)
+      : (raw.tags ? String(raw.tags).split(",").map(t => t.trim().replace(/^#/, "").toLowerCase()).filter(Boolean) : []);
+    return {
+      id,
+      type,
+      icon: raw.icon || "📝",
+      title,
+      slug,
+      url: `/blog/${slug}/`,
+      description: String(raw.description || "").trim(),
+      date: raw.date || dateStr,
+      readingTime: raw.readingTime || "3 min read",
+      coverImage: cover,
+      image: cover,
+      tags,
+      status,
+      author: raw.author || DEFAULT_AUTHOR,
+      featured: Boolean(raw.featured),
+      contentHtml: raw.contentHtml || "<p>Start writing here...</p>",
+      updatedAt: Date.now()
+    };
+  }
+
+  function parseFrontmatterAndMarkdown(mdText) {
+    const text = String(mdText || "").replace(/\r\n/g, "\n");
+    const meta = {};
+    let body = text;
+
+    if (text.startsWith("---\n")) {
+      const endIdx = text.indexOf("\n---", 4);
+      if (endIdx !== -1) {
+        const fmBlock = text.slice(4, endIdx).trim();
+        body = text.slice(endIdx + 4).replace(/^\n+/, "");
+        fmBlock.split("\n").forEach(line => {
+          const colon = line.indexOf(":");
+          if (colon === -1) return;
+          const key = line.slice(0, colon).trim();
+          let val = line.slice(colon + 1).trim();
+          if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+            val = val.slice(1, -1);
+          } else if (val.startsWith("[") && val.endsWith("]")) {
+            val = val.slice(1, -1).split(",").map(s => s.trim().replace(/^['"]|['"]$/g, "")).filter(Boolean);
+          } else if (val === "true") {
+            val = true;
+          } else if (val === "false") {
+            val = false;
+          }
+          meta[key] = val;
+        });
+      }
+    }
+    return { meta, body };
+  }
+
+  function formatInlineMarkdown(str) {
+    let s = escapeHtml(str);
+    s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+    s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_m, alt, src) => {
+      const safeSrc = /^https?:|^\/|^assets\//i.test(src.trim()) ? src.trim() : DEFAULT_BLOG_COVER;
+      return `<img src="${escapeHtml(safeSrc)}" alt="${alt}" />`;
+    });
+    s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label, href) => {
+      const safeHref = /^(https?:|mailto:|\/|#)/i.test(href.trim()) ? href.trim() : "#";
+      return `<a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+    });
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    s = s.replace(/~~([^~]+)~~/g, "<s>$1</s>");
+    return s;
+  }
+
+  function markdownToSafeHtml(md) {
+    const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+    const out = [];
+    let inCode = false;
+    let codeLang = "";
+    let codeLines = [];
+    let listType = null;
+
+    const closeList = () => {
+      if (listType) {
+        out.push(`</${listType}>`);
+        listType = null;
+      }
+    };
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (line.trim().startsWith("```")) {
+        closeList();
+        if (!inCode) {
+          inCode = true;
+          codeLang = line.trim().slice(3).trim();
+          codeLines = [];
+        } else {
+          const langAttr = codeLang ? ` class="language-${escapeHtml(codeLang)}"` : "";
+          out.push(`<pre><code${langAttr}>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+          inCode = false;
+          codeLang = "";
+        }
+        continue;
+      }
+      if (inCode) {
+        codeLines.push(line);
+        continue;
+      }
+      const t = line.trim();
+      if (!t) {
+        closeList();
+        continue;
+      }
+      if (/^---+$/.test(t)) {
+        closeList();
+        out.push("<hr />");
+        continue;
+      }
+      const heading = t.match(/^(#{1,3})\s+(.*)$/);
+      if (heading) {
+        closeList();
+        const lvl = heading[1].length;
+        out.push(`<h${lvl}>${formatInlineMarkdown(heading[2])}</h${lvl}>`);
+        continue;
+      }
+      if (t.startsWith("> ")) {
+        closeList();
+        out.push(`<blockquote><p>${formatInlineMarkdown(t.slice(2))}</p></blockquote>`);
+        continue;
+      }
+      const ul = t.match(/^[-*]\s+(.*)$/);
+      if (ul) {
+        if (listType !== "ul") {
+          closeList();
+          out.push("<ul>");
+          listType = "ul";
+        }
+        out.push(`<li>${formatInlineMarkdown(ul[1])}</li>`);
+        continue;
+      }
+      const ol = t.match(/^\d+\.\s+(.*)$/);
+      if (ol) {
+        if (listType !== "ol") {
+          closeList();
+          out.push("<ol>");
+          listType = "ol";
+        }
+        out.push(`<li>${formatInlineMarkdown(ol[1])}</li>`);
+        continue;
+      }
+      closeList();
+      out.push(`<p>${formatInlineMarkdown(t)}</p>`);
+    }
+    if (inCode) {
+      out.push(`<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+    }
+    closeList();
+    return out.join("\n");
+  }
+
+  function htmlToMarkdown(html) {
+    const tmp = document.createElement("div");
+    tmp.innerHTML = String(html || "");
+    function walk(node) {
+      if (node.nodeType === 3) return node.textContent;
+      if (node.nodeType !== 1) return "";
+      const tag = node.tagName.toLowerCase();
+      const children = Array.from(node.childNodes).map(walk).join("");
+      switch (tag) {
+        case "h1": return `\n# ${children.trim()}\n\n`;
+        case "h2": return `\n## ${children.trim()}\n\n`;
+        case "h3": return `\n### ${children.trim()}\n\n`;
+        case "p": return `${children.trim()}\n\n`;
+        case "br": return "\n";
+        case "hr": return `\n---\n\n`;
+        case "strong":
+        case "b": return `**${children}**`;
+        case "em":
+        case "i": return `*${children}*`;
+        case "s":
+        case "strike": return `~~${children}~~`;
+        case "code": return node.parentElement && node.parentElement.tagName.toLowerCase() === "pre" ? node.textContent : `\`${node.textContent}\``;
+        case "pre": return `\n\`\`\`\n${node.textContent.replace(/\n+$/, "")}\n\`\`\`\n\n`;
+        case "blockquote": return `${children.trim().split("\n").map(l => `> ${l}`).join("\n")}\n\n`;
+        case "a": return `[${children}](${node.getAttribute("href") || ""})`;
+        case "img": return `![${node.getAttribute("alt") || ""}](${node.getAttribute("src") || ""})\n\n`;
+        case "li": {
+          const parentTag = node.parentElement ? node.parentElement.tagName.toLowerCase() : "ul";
+          return parentTag === "ol" ? `1. ${children.trim()}\n` : `- ${children.trim()}\n`;
+        }
+        case "ul":
+        case "ol": return `${children}\n`;
+        default: return children;
+      }
+    }
+    return Array.from(tmp.childNodes).map(walk).join("").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  function downloadTextFile(filename, content, mime = "text/plain;charset=utf-8") {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  function exportActiveArticleAsMarkdown() {
+    const post = getActiveArticle();
+    if (!post) {
+      showToast("No article selected to export.", "error");
+      return;
+    }
+    const tags = Array.isArray(post.tags) ? post.tags : [];
+    const frontmatter = [
+      "---",
+      `title: "${String(post.title || "").replace(/"/g, '\\"')}"`,
+      `slug: ${post.slug || "article"}`,
+      `type: ${post.type || "article"}`,
+      `status: ${post.status || "draft"}`,
+      `date: ${post.date || ""}`,
+      `readingTime: ${post.readingTime || "3 min read"}`,
+      `icon: ${post.icon || "📝"}`,
+      `tags: [${tags.join(", ")}]`,
+      `coverImage: ${post.coverImage || post.image || DEFAULT_BLOG_COVER}`,
+      `description: "${String(post.description || "").replace(/"/g, '\\"')}"`,
+      `featured: ${post.featured ? "true" : "false"}`,
+      "---",
+      ""
+    ].join("\n");
+    const mdBody = htmlToMarkdown(post.contentHtml || "");
+    downloadTextFile(`${post.slug || "article"}.md`, frontmatter + "\n" + mdBody + "\n", "text/markdown;charset=utf-8");
+    showToast(`✓ Exported "${post.slug || "article"}.md"`, "success");
+  }
+
+  function exportAllBlogsAsJson() {
+    const payload = JSON.stringify(state.blog || [], null, 2);
+    downloadTextFile(`blog-backup-${new Date().toISOString().slice(0, 10)}.json`, payload, "application/json;charset=utf-8");
+    showToast(`✓ Exported ${(state.blog || []).length} blog post(s) as JSON`, "success");
+  }
+
   function formatAssetUrl(url) {
     if (!url) return "";
     if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("data:")) {
@@ -3558,10 +3877,11 @@
     if (!Array.isArray(state.blog)) state.blog = [];
     const blogList = state.blog;
 
-    // Ensure all posts have permanent ID and lifecycle status
+    // Ensure all posts have permanent ID, type, cover fallback and lifecycle status
     blogList.forEach((p, idx) => {
       if (!p.id) p.id = "post-" + (Date.now() - (idx * 1000));
       if (!p.status) p.status = "published";
+      if (!p.type || !BLOG_TYPE_LABELS[p.type]) p.type = "article";
       if (!p.author) p.author = DEFAULT_AUTHOR;
     });
 
@@ -3616,9 +3936,11 @@
           </div>`;
       } else {
         listContainer.innerHTML = filtered.map(post => {
+          const actualIdx = state.blog.indexOf(post);
           const isActive = post.id === currentArticleId;
-          const thumb = post.coverImage || post.image;
+          const thumb = (post.coverImage || post.image || DEFAULT_BLOG_COVER);
           const icon = post.icon || "📝";
+          const postType = BLOG_TYPE_LABELS[post.type] || "Article";
           const tags = Array.isArray(post.tags) ? post.tags : (post.tags ? String(post.tags).split(",") : []);
           const tagPillsHtml = tags.slice(0, 2).map(t => `<span class="notion-card-tag-badge">#${escapeHtml(t.trim())}</span>`).join(" ");
           const featuredStar = post.featured ? `<i class="fas fa-star notion-card-featured-star" title="Highlighted on homepage"></i>` : "";
@@ -3633,22 +3955,26 @@
           return `
             <div class="notion-post-card ${isActive ? "active" : ""}" data-article-id="${escapeHtml(post.id)}">
               <div class="notion-card-thumb-wrap">
-                ${thumb 
-                  ? `<img src="${escapeHtml(formatAssetUrl(thumb))}" class="notion-card-thumb" onerror="this.style.opacity='0'" alt="Thumbnail" />`
-                  : `<div class="notion-card-thumb" style="display:flex;align-items:center;justify-content:center;background:#18181b;color:#71717a;"><i class="fas fa-image"></i></div>`
-                }
+                <img src="${escapeHtml(formatAssetUrl(thumb))}" class="notion-card-thumb" onerror="this.src='${DEFAULT_BLOG_COVER}'" alt="Thumbnail" />
                 <span class="notion-card-icon-badge">${escapeHtml(icon)}</span>
               </div>
               <div class="notion-card-info">
                 <div class="notion-card-title">${escapeHtml(post.title || "Untitled Article")}</div>
                 <div class="notion-card-meta">
                   ${stBadge}
+                  <span class="notion-card-type-badge">${escapeHtml(postType)}</span>
                   <span>${escapeHtml(post.date || "Draft")}</span>
                   ${featuredStar}
                 </div>
                 ${tagPillsHtml ? `<div class="notion-card-tags-row">${tagPillsHtml}</div>` : ""}
               </div>
               <div class="notion-card-actions-col">
+                <button type="button" class="btn-card-move-post btn-card-move-up" data-move-id="${escapeHtml(post.id)}" title="Move Up" ${actualIdx <= 0 ? "disabled" : ""}>
+                  <i class="fas fa-chevron-up"></i>
+                </button>
+                <button type="button" class="btn-card-move-post btn-card-move-down" data-move-id="${escapeHtml(post.id)}" title="Move Down" ${actualIdx >= state.blog.length - 1 ? "disabled" : ""}>
+                  <i class="fas fa-chevron-down"></i>
+                </button>
                 <button type="button" class="btn-card-dup-post" data-dup-id="${escapeHtml(post.id)}" title="Duplicate article">
                   <i class="far fa-clone"></i>
                 </button>
@@ -3662,7 +3988,7 @@
         // Attach click listeners to cards
         listContainer.querySelectorAll(".notion-post-card").forEach(card => {
           card.addEventListener("click", (e) => {
-            if (e.target.closest(".btn-card-del-post") || e.target.closest(".btn-card-dup-post")) return;
+            if (e.target.closest(".btn-card-del-post") || e.target.closest(".btn-card-dup-post") || e.target.closest(".btn-card-move-post")) return;
             const targetId = card.getAttribute("data-article-id");
             if (targetId && targetId !== currentArticleId) {
               currentArticleId = targetId;
@@ -3671,43 +3997,93 @@
           });
         });
 
-        // Attach duplicate listeners
+        // Attach move up/down reorder listeners (awaited with rollback)
+        listContainer.querySelectorAll(".btn-card-move-up").forEach(btn => {
+          btn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            const id = btn.getAttribute("data-move-id");
+            const idx = state.blog.findIndex(p => p.id === id);
+            if (idx <= 0) return;
+            const snapshot = state.blog.slice();
+            [state.blog[idx - 1], state.blog[idx]] = [state.blog[idx], state.blog[idx - 1]];
+            renderBlogTab();
+            const saved = await performMasterSave();
+            if (!saved) {
+              state.blog = snapshot;
+              renderBlogTab();
+            }
+          });
+        });
+
+        listContainer.querySelectorAll(".btn-card-move-down").forEach(btn => {
+          btn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            const id = btn.getAttribute("data-move-id");
+            const idx = state.blog.findIndex(p => p.id === id);
+            if (idx < 0 || idx >= state.blog.length - 1) return;
+            const snapshot = state.blog.slice();
+            [state.blog[idx], state.blog[idx + 1]] = [state.blog[idx + 1], state.blog[idx]];
+            renderBlogTab();
+            const saved = await performMasterSave();
+            if (!saved) {
+              state.blog = snapshot;
+              renderBlogTab();
+            }
+          });
+        });
+
+        // Attach duplicate listeners (awaited with rollback)
         listContainer.querySelectorAll(".btn-card-dup-post").forEach(dupBtn => {
-          dupBtn.addEventListener("click", (e) => {
+          dupBtn.addEventListener("click", async (e) => {
             e.stopPropagation();
             const targetId = dupBtn.getAttribute("data-dup-id");
             const srcPost = state.blog.find(p => p.id === targetId);
             if (!srcPost) return;
+            const snapshot = state.blog.slice();
             const cloned = JSON.parse(JSON.stringify(srcPost));
             cloned.id = "post-" + Date.now();
             cloned.title = `${srcPost.title || "Untitled"} (Copy)`;
-            cloned.slug = `${srcPost.slug || "article"}-copy-${Date.now().toString().slice(-4)}`;
+            cloned.slug = ensureUniqueBlogSlug(`${srcPost.slug || "article"}-copy`, cloned.id);
             cloned.url = `/blog/${cloned.slug}/`;
             cloned.status = "draft";
             const srcIdx = state.blog.indexOf(srcPost);
             state.blog.splice(srcIdx + 1, 0, cloned);
             currentArticleId = cloned.id;
             renderBlogTab();
-            showToast("Article duplicated as draft!", "success");
-            performMasterSave();
+            const saved = await performMasterSave();
+            if (saved) {
+              showToast("✓ Article duplicated as draft & saved!", "success");
+            } else {
+              state.blog = snapshot;
+              currentArticleId = srcPost.id;
+              renderBlogTab();
+            }
           });
         });
 
-        // Attach delete listeners
+        // Attach delete listeners (awaited with rollback)
         listContainer.querySelectorAll(".btn-card-del-post").forEach(delBtn => {
-          delBtn.addEventListener("click", (e) => {
+          delBtn.addEventListener("click", async (e) => {
             e.stopPropagation();
             const targetId = delBtn.getAttribute("data-del-id");
             const targetPost = state.blog.find(p => p.id === targetId);
             const title = targetPost ? (targetPost.title || "this post") : "this post";
             if (confirm(`Are you sure you want to delete "${title}"?`)) {
+              const snapshot = state.blog.slice();
+              const prevActive = currentArticleId;
               state.blog = state.blog.filter(p => p.id !== targetId);
               if (currentArticleId === targetId) {
                 currentArticleId = state.blog[0] ? state.blog[0].id : null;
               }
               renderBlogTab();
-              showToast("Article deleted.", "info");
-              performMasterSave();
+              const saved = await performMasterSave();
+              if (saved) {
+                showToast(`Deleted "${title}"`, "info");
+              } else {
+                state.blog = snapshot;
+                currentArticleId = prevActive;
+                renderBlogTab();
+              }
             }
           });
         });
@@ -3719,31 +4095,16 @@
   }
 
   function loadPostIntoNotionEditor(articleId) {
-    if (!Array.isArray(state.blog) || state.blog.length === 0) {
-      const now = new Date();
-      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-      const dateStr = `${monthNames[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
-      const newSlug = `article-${Date.now().toString().slice(-4)}`;
+    const statusBadge = document.getElementById("notion-active-status-badge");
+    const canvas = document.getElementById("notion-editor-canvas");
+    const titleInput = document.getElementById("notion-input-title");
 
-      const initialPost = {
-        id: "post-" + Date.now(),
-        icon: "📝",
-        title: "Untitled Article",
-        slug: newSlug,
-        url: `/blog/${newSlug}/`,
-        description: "A short summary of this article...",
-        date: dateStr,
-        readingTime: "3 min read",
-        coverImage: "",
-        image: "",
-        tags: ["tech", "development"],
-        status: "draft",
-        author: DEFAULT_AUTHOR,
-        featured: false,
-        contentHtml: "<p>Start writing your new article here, or type <b>'/'</b> for Notion blocks...</p>"
-      };
-      state.blog = [initialPost];
-      currentArticleId = initialPost.id;
+    if (!Array.isArray(state.blog) || state.blog.length === 0) {
+      if (statusBadge) statusBadge.textContent = "No Articles Yet";
+      if (titleInput) titleInput.value = "";
+      if (canvas) canvas.innerHTML = "<p>Click <b>+ New Blog Post</b> or <b>Import .md</b> above to create your first post.</p>";
+      setNotionAutoSaveState("saved", "Empty");
+      return;
     }
 
     let post = state.blog.find(p => p.id === articleId);
@@ -3753,8 +4114,12 @@
     }
 
     // Status Badge & Pill stats
-    const statusBadge = document.getElementById("notion-active-status-badge");
     if (statusBadge) statusBadge.textContent = `Editing: ${post.title || "Untitled Article"}`;
+
+    const propTypeSelect = document.getElementById("notion-prop-type-select");
+    if (propTypeSelect) {
+      propTypeSelect.value = BLOG_TYPE_LABELS[post.type] ? post.type : "article";
+    }
 
     const lifecyclePill = document.getElementById("notion-active-lifecycle-pill");
     const st = post.status || "published";
@@ -3804,8 +4169,7 @@
     const iconDisplay = document.getElementById("notion-page-icon-display");
     if (iconDisplay) iconDisplay.textContent = post.icon || "📝";
 
-    // Title Input
-    const titleInput = document.getElementById("notion-input-title");
+    // Title Input already fetched above
     if (titleInput) titleInput.value = post.title || "";
 
     // Properties
@@ -3841,8 +4205,7 @@
       viewPostLink.href = isLocalStatic ? `/blog/view.html?slug=${encodeURIComponent(slug)}` : `/blog/${slug}/`;
     }
 
-    // Canvas Content
-    const canvas = document.getElementById("notion-editor-canvas");
+    // Canvas Content already fetched above
     if (canvas) {
       canvas.innerHTML = post.contentHtml || "<p>Start writing your new article here, or type <b>'/'</b> for Notion blocks...</p>";
       updateNotionStats();
@@ -3916,15 +4279,28 @@
     const eInp = document.getElementById("notion-prop-excerpt");
     if (eInp) post.description = eInp.value.trim();
 
+    const typeInp = document.getElementById("notion-prop-type-select");
+    if (typeInp && BLOG_TYPE_LABELS[typeInp.value]) {
+      post.type = typeInp.value;
+    } else if (!post.type) {
+      post.type = "article";
+    }
+
     const sInp = document.getElementById("notion-prop-slug");
     if (sInp && sInp.value.trim()) {
-      const cleanSlug = sInp.value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      const cleanSlug = ensureUniqueBlogSlug(sInp.value.trim(), post.id);
       post.slug = cleanSlug;
       post.url = `/blog/${cleanSlug}/`;
+      sInp.value = cleanSlug;
     } else if (!post.slug) {
-      const autoSlug = (post.title || "article").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      post.slug = autoSlug || `article-${Date.now().toString().slice(-4)}`;
-      post.url = `/blog/${post.slug}/`;
+      const autoSlug = ensureUniqueBlogSlug(post.title || "article", post.id);
+      post.slug = autoSlug;
+      post.url = `/blog/${autoSlug}/`;
+    }
+
+    if (!post.coverImage && !post.image) {
+      post.coverImage = DEFAULT_BLOG_COVER;
+      post.image = DEFAULT_BLOG_COVER;
     }
 
     const dInp = document.getElementById("notion-prop-date");
@@ -3962,7 +4338,10 @@
     renderBlogTab();
 
     // Persist to Supabase Database
+    if (blogAutoSaveTimer) clearTimeout(blogAutoSaveTimer);
+    setNotionAutoSaveState("saving", "Saving...");
     const saveSuccess = await performMasterSave();
+    setNotionAutoSaveState(saveSuccess ? "saved" : "error", saveSuccess ? "Synced" : "Save failed");
     if (saveSuccess) {
       if (post.status === "published") {
         showToast(`✓ Published! "${post.title}" is live on website.`, "success");
@@ -4279,7 +4658,7 @@
       return `
         <div class="picker-card" style="background: var(--bg-surface); border: 2px solid var(--border-color); border-radius: 6px; padding: 8px; text-align: center; display: flex; flex-direction: column; gap: 8px; transition: transform 0.15s ease;">
           <div style="width: 100%; height: 110px; background: #111; border: 1px solid var(--border-color); border-radius: 4px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
-            ${isImg ? `<img src="${escapeHtml(publicUrl)}" alt="${escapeHtml(file.name)}" style="max-width: 100%; max-height: 100%; object-fit: cover;" onerror="this.src='/favicon.ico'" />` : `<i class="fas fa-file-pdf" style="font-size: 38px; color: #e53e3e;"></i>`}
+            ${isImg ? `<img src="${escapeHtml(publicUrl)}" alt="${escapeHtml(file.name)}" style="max-width: 100%; max-height: 100%; object-fit: cover;" onerror="this.onerror=null;this.src='${DEFAULT_BLOG_COVER}'" />` : `<i class="fas fa-file-pdf" style="font-size: 38px; color: #e53e3e;"></i>`}
           </div>
           <div style="font-size: 11px; font-family: var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${escapeHtml(filePath)}">
             ${escapeHtml(file.name)}
@@ -4381,14 +4760,15 @@
     // Add New Post buttons
     const btnNewTop = document.getElementById("btn-create-new-blog");
     const btnNewBottom = document.getElementById("btn-nav-add-post");
-    const createPostAction = () => {
+    const createPostAction = async () => {
       const now = new Date();
       const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
       const dateStr = `${monthNames[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
-      const newSlug = `new-article-${Date.now().toString().slice(-4)}`;
+      const newSlug = ensureUniqueBlogSlug(`new-article-${Date.now().toString().slice(-4)}`);
 
       const newPost = {
         id: "post-" + Date.now(),
+        type: "article",
         icon: "📝",
         title: "Untitled Article",
         slug: newSlug,
@@ -4396,31 +4776,125 @@
         description: "A short summary of this article...",
         date: dateStr,
         readingTime: "3 min read",
-        coverImage: "",
-        image: "",
+        coverImage: DEFAULT_BLOG_COVER,
+        image: DEFAULT_BLOG_COVER,
         tags: ["tech", "development"],
         status: "draft",
         author: DEFAULT_AUTHOR,
         featured: false,
-        contentHtml: "<p>Start writing your new article here, or type <b>'/'</b> for Notion blocks...</p>"
+        contentHtml: "<p>Start writing your new article here, or type <b>'/'</b> for Notion blocks...</p>",
+        updatedAt: Date.now()
       };
 
       if (!Array.isArray(state.blog)) state.blog = [];
       state.blog.unshift(newPost);
       currentArticleId = newPost.id;
       renderBlogTab();
-      showToast("Created new draft article!", "success");
 
       const titleInput = document.getElementById("notion-input-title");
       if (titleInput) {
         titleInput.focus();
         titleInput.select();
       }
-      triggerAutoSave();
+      setNotionAutoSaveState("saving", "Creating...");
+      const saved = await performMasterSave();
+      setNotionAutoSaveState(saved ? "saved" : "error", saved ? "Synced" : "Save failed");
+      if (saved) {
+        showToast("✓ Created new draft article & saved to Supabase!", "success");
+      }
     };
 
     if (btnNewTop) btnNewTop.addEventListener("click", createPostAction);
     if (btnNewBottom) btnNewBottom.addEventListener("click", createPostAction);
+
+    // Markdown & JSON Import / Export Controls
+    const btnExportMd = document.getElementById("btn-export-md-blog");
+    if (btnExportMd) btnExportMd.addEventListener("click", exportActiveArticleAsMarkdown);
+
+    const btnExportJson = document.getElementById("btn-export-json-blog");
+    if (btnExportJson) btnExportJson.addEventListener("click", exportAllBlogsAsJson);
+
+    const btnImportMd = document.getElementById("btn-import-md-blog");
+    const inputImportMd = document.getElementById("input-import-md-blog");
+    if (btnImportMd && inputImportMd) {
+      btnImportMd.addEventListener("click", () => {
+        inputImportMd.value = "";
+        inputImportMd.click();
+      });
+      inputImportMd.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const { meta, body } = parseFrontmatterAndMarkdown(text);
+          const fallbackTitle = file.name.replace(/\.(md|markdown|txt)$/i, "").replace(/[-_]+/g, " ");
+          const newPost = normalizeBlogPost({
+            title: meta.title || fallbackTitle,
+            slug: meta.slug || meta.title || fallbackTitle,
+            type: meta.type || "article",
+            status: meta.status || "draft",
+            date: meta.date,
+            readingTime: meta.readingTime,
+            icon: meta.icon || "📝",
+            tags: meta.tags || [],
+            coverImage: meta.coverImage || meta.image || DEFAULT_BLOG_COVER,
+            description: meta.description || "",
+            featured: meta.featured || false,
+            contentHtml: markdownToSafeHtml(body)
+          });
+          if (!Array.isArray(state.blog)) state.blog = [];
+          state.blog.unshift(newPost);
+          currentArticleId = newPost.id;
+          renderBlogTab();
+          const saved = await performMasterSave();
+          if (saved) {
+            showToast(`✓ Imported "${newPost.title}" from Markdown & saved!`, "success");
+          }
+        } catch (err) {
+          console.error("Markdown import failed:", err);
+          showToast("Markdown import failed: " + err.message, "error");
+        }
+      });
+    }
+
+    const btnImportJson = document.getElementById("btn-import-json-blog");
+    const inputImportJson = document.getElementById("input-import-json-blog");
+    if (btnImportJson && inputImportJson) {
+      btnImportJson.addEventListener("click", () => {
+        inputImportJson.value = "";
+        inputImportJson.click();
+      });
+      inputImportJson.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.blog) ? parsed.blog : [parsed]);
+          if (!Array.isArray(state.blog)) state.blog = [];
+          let addedCount = 0;
+          incoming.forEach((raw, idx) => {
+            if (!raw || typeof raw !== "object") return;
+            const post = normalizeBlogPost({ ...raw, id: "post-" + (Date.now() + idx) }, idx);
+            state.blog.unshift(post);
+            currentArticleId = post.id;
+            addedCount++;
+          });
+          if (addedCount === 0) {
+            showToast("No valid blog posts found in JSON file.", "error");
+            return;
+          }
+          renderBlogTab();
+          const saved = await performMasterSave();
+          if (saved) {
+            showToast(`✓ Imported ${addedCount} blog post(s) from JSON & saved!`, "success");
+          }
+        } catch (err) {
+          console.error("JSON import failed:", err);
+          showToast("JSON import failed: " + err.message, "error");
+        }
+      });
+    }
 
     // View Modes toggle (Canvas vs Preview)
     const btnModeCanvas = document.getElementById("btn-mode-canvas");
@@ -4479,6 +4953,19 @@
       btnSaveLegacy.addEventListener("click", () => savePostAction());
     }
 
+    // Post Type Select in Properties
+    const propTypeSelect = document.getElementById("notion-prop-type-select");
+    if (propTypeSelect) {
+      propTypeSelect.addEventListener("change", (e) => {
+        const curPost = getActiveArticle();
+        if (curPost) {
+          curPost.type = e.target.value;
+          renderBlogTab();
+          triggerAutoSave();
+        }
+      });
+    }
+
     // Status Select in Properties
     const propStatusSelect = document.getElementById("notion-prop-status-select");
     if (propStatusSelect) {
@@ -4487,23 +4974,32 @@
         if (curPost) {
           curPost.status = e.target.value;
           renderBlogTab();
+          triggerAutoSave();
         }
       });
     }
 
-    // Delete Current Post button
+    // Delete Current Post button (awaited with rollback)
     const btnDelCurrent = document.getElementById("btn-delete-current-post");
     if (btnDelCurrent) {
-      btnDelCurrent.addEventListener("click", () => {
+      btnDelCurrent.addEventListener("click", async () => {
         if (!state.blog || state.blog.length === 0) return;
         const post = getActiveArticle();
         const title = post ? (post.title || "this article") : "this article";
         if (confirm(`Delete article "${title}"?`)) {
+          const snapshot = state.blog.slice();
+          const prevId = currentArticleId;
           state.blog = state.blog.filter(p => p.id !== currentArticleId);
           currentArticleId = state.blog[0] ? state.blog[0].id : null;
           renderBlogTab();
-          showToast("Article deleted.", "info");
-          performMasterSave();
+          const saved = await performMasterSave();
+          if (saved) {
+            showToast(`Deleted "${title}"`, "info");
+          } else {
+            state.blog = snapshot;
+            currentArticleId = prevId;
+            renderBlogTab();
+          }
         }
       });
     }
@@ -4535,6 +5031,7 @@
 
         const statusBadge = document.getElementById("notion-active-status-badge");
         if (statusBadge) statusBadge.textContent = `Editing: ${val || "Untitled"}`;
+        triggerAutoSave();
       });
     }
 
@@ -4543,7 +5040,10 @@
     if (propDate) {
       propDate.addEventListener("input", (e) => {
         const curPost = getActiveArticle();
-        if (curPost) curPost.date = e.target.value;
+        if (curPost) {
+          curPost.date = e.target.value;
+          triggerAutoSave();
+        }
       });
     }
 
@@ -4555,7 +5055,10 @@
         const todayStr = `${monthNames[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
         propDate.value = todayStr;
         const curPost = getActiveArticle();
-        if (curPost) curPost.date = todayStr;
+        if (curPost) {
+          curPost.date = todayStr;
+          triggerAutoSave();
+        }
       });
     }
 
@@ -4563,7 +5066,10 @@
     if (propReading) {
       propReading.addEventListener("input", (e) => {
         const curPost = getActiveArticle();
-        if (curPost) curPost.readingTime = e.target.value;
+        if (curPost) {
+          curPost.readingTime = e.target.value;
+          triggerAutoSave();
+        }
       });
     }
 
@@ -4576,7 +5082,10 @@
         const mins = Math.max(1, Math.ceil(words / 200)) + " min read";
         propReading.value = mins;
         const curPost = getActiveArticle();
-        if (curPost) curPost.readingTime = mins;
+        if (curPost) {
+          curPost.readingTime = mins;
+          triggerAutoSave();
+        }
         showToast(`Calculated reading time: ${mins}`, "info");
       });
     }
@@ -4589,6 +5098,7 @@
           const cleanSlug = e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, "");
           curPost.slug = cleanSlug;
           curPost.url = `/blog/${cleanSlug}/`;
+          triggerAutoSave();
         }
       });
     }
@@ -4607,7 +5117,10 @@
     if (propExcerpt) {
       propExcerpt.addEventListener("input", (e) => {
         const curPost = getActiveArticle();
-        if (curPost) curPost.description = e.target.value;
+        if (curPost) {
+          curPost.description = e.target.value;
+          triggerAutoSave();
+        }
       });
     }
 
@@ -4618,6 +5131,7 @@
         if (curPost) {
           curPost.featured = e.target.checked;
           renderBlogTab();
+          triggerAutoSave();
         }
       });
     }
@@ -4711,7 +5225,20 @@
       });
     }
 
-    // 4. Remove Cover
+    // 4. Use Default Cover
+    const btnCoverOptDefault = document.getElementById("btn-cover-opt-default");
+    if (btnCoverOptDefault) {
+      btnCoverOptDefault.addEventListener("click", async () => {
+        if (coverPopover) coverPopover.style.display = "none";
+        const curPost = getActiveArticle();
+        if (curPost) {
+          await setArticleCover(curPost.id, DEFAULT_BLOG_COVER);
+          showToast("✓ Applied default blog cover banner!", "success");
+        }
+      });
+    }
+
+    // 5. Remove Cover
     const btnRemoveCover = document.getElementById("btn-remove-cover");
     if (btnRemoveCover) {
       btnRemoveCover.addEventListener("click", () => {
@@ -4756,6 +5283,7 @@
         if (curPost) {
           curPost.contentHtml = canvas.innerHTML;
           updateNotionStats();
+          triggerAutoSave();
         }
       });
 

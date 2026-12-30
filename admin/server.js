@@ -62,13 +62,10 @@ const server = http.createServer((req, res) => {
         }
         fs.writeFileSync(DATA_FILE, JSON.stringify(jsonData, null, 2), 'utf-8');
 
-        // Sync and re-generate blog HTML files on disk
+        // Single-viewer dynamic blog mode: do NOT generate per-post HTML folders on disk.
+        // All blog posts render dynamically via /blog/view.html?slug=<slug> (rewritten on Vercel from /blog/:slug).
         if (jsonData.blog && Array.isArray(jsonData.blog)) {
-          try {
-            syncBlogFiles(jsonData, ROOT_DIR);
-          } catch (blogErr) {
-            console.warn('Could not sync blog files on disk:', blogErr);
-          }
+          console.log(`[${new Date().toLocaleTimeString()}] Saved ${jsonData.blog.length} blog post(s) to data/portfolio-data.json (dynamic single viewer, no new HTML generated).`);
         }
 
         // Sync browser title and favicon into index.html on disk

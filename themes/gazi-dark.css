@@ -1334,6 +1334,70 @@ html[data-site-theme="gazi-dark"] .tag:hover {
   border-color: var(--color-accent) !important;
 }
 
+html[data-site-theme="gazi-dark"] .blog-type-badge,
+html[data-site-theme="gazi-dark"] .notion-card-type-badge {
+  background: rgba(100, 255, 218, 0.12) !important;
+  color: var(--color-accent) !important;
+  border: 1px solid rgba(100, 255, 218, 0.35) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  font-family: var(--gazi-font-mono) !important;
+}
+
+html[data-site-theme="gazi-dark"] .blog-type-badge[data-blog-type="tutorial"] {
+  background: rgba(96, 165, 250, 0.14) !important;
+  color: #93c5fd !important;
+  border-color: rgba(147, 197, 253, 0.35) !important;
+}
+
+html[data-site-theme="gazi-dark"] .blog-type-badge[data-blog-type="devlog"] {
+  background: rgba(100, 255, 218, 0.14) !important;
+  color: var(--color-accent) !important;
+  border-color: rgba(100, 255, 218, 0.35) !important;
+}
+
+html[data-site-theme="gazi-dark"] .blog-type-badge[data-blog-type="project-log"] {
+  background: rgba(196, 181, 253, 0.14) !important;
+  color: #c4b5fd !important;
+  border-color: rgba(196, 181, 253, 0.35) !important;
+}
+
+html[data-site-theme="gazi-dark"] .blog-type-badge[data-blog-type="notes"] {
+  background: rgba(255, 209, 102, 0.14) !important;
+  color: #ffd166 !important;
+  border-color: rgba(255, 209, 102, 0.35) !important;
+}
+
+html[data-site-theme="gazi-dark"] .notion-autosave-pill {
+  background: var(--color-bg-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  color: var(--color-text-secondary) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .notion-autosave-pill.is-saved {
+  border-color: rgba(100, 255, 218, 0.4) !important;
+  color: var(--color-accent) !important;
+}
+
+html[data-site-theme="gazi-dark"] .notion-autosave-pill.is-saving {
+  border-color: rgba(255, 209, 102, 0.45) !important;
+  color: #ffd166 !important;
+}
+
+html[data-site-theme="gazi-dark"] .notion-autosave-pill.is-error {
+  border-color: rgba(248, 113, 113, 0.5) !important;
+  color: #fca5a5 !important;
+}
+
+html[data-site-theme="gazi-dark"] .cover-options-popover {
+  background: var(--color-bg-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  box-shadow: var(--shadow-md) !important;
+  border-radius: 12px !important;
+}
+
 html[data-site-theme="gazi-dark"] .read-post-link,
 html[data-site-theme="gazi-dark"] .read-more-link {
   color: var(--color-accent) !important;
