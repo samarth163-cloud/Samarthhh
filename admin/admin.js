@@ -697,6 +697,8 @@
 
   // Render All Tabs
   function renderAllTabs() {
+    ensureTechLibrary();
+    renderTechLibraryPanel();
     renderProjectsList();
     renderResumeTab();
     renderAboutTab();
@@ -1044,6 +1046,496 @@
     });
   }
 
+  // =========================================================================
+  // REUSABLE TECH STACK & LANGUAGES LIBRARY + VISUAL ICON PICKER
+  // =========================================================================
+  const DEFAULT_TECH_LIBRARY = [
+    { id: "html", name: "HTML", icon: "fab fa-html5" },
+    { id: "css", name: "CSS", icon: "fab fa-css3-alt" },
+    { id: "javascript", name: "JavaScript", icon: "fab fa-js" },
+    { id: "typescript", name: "TypeScript", icon: "fas fa-code" },
+    { id: "react", name: "React", icon: "fab fa-react" },
+    { id: "nodejs", name: "Node.js", icon: "fab fa-node-js" },
+    { id: "express", name: "Express", icon: "fas fa-server" },
+    { id: "php", name: "PHP", icon: "fab fa-php" },
+    { id: "python", name: "Python", icon: "fab fa-python" },
+    { id: "supabase", name: "Supabase", icon: "fas fa-bolt" },
+    { id: "firebase", name: "Firebase", icon: "fas fa-fire" },
+    { id: "mysql", name: "MySQL", icon: "fas fa-database" },
+    { id: "mongodb", name: "MongoDB", icon: "fas fa-leaf" },
+    { id: "bootstrap", name: "Bootstrap", icon: "fab fa-bootstrap" },
+    { id: "tailwind", name: "Tailwind", icon: "fas fa-wind" },
+    { id: "vite", name: "Vite", icon: "fas fa-bolt" },
+    { id: "vuejs", name: "Vue.js", icon: "fab fa-vuejs" },
+    { id: "java", name: "Java", icon: "fab fa-java" },
+    { id: "csharp", name: "C#", icon: "fas fa-hashtag" },
+    { id: "dotnet", name: "ASP.NET", icon: "fas fa-window-maximize" },
+    { id: "unity", name: "Unity", icon: "fab fa-unity" },
+    { id: "raspberry-pi", name: "Raspberry Pi", icon: "fab fa-raspberry-pi" },
+    { id: "arduino", name: "Arduino", icon: "fas fa-microchip" },
+    { id: "git", name: "Git", icon: "fab fa-git-alt" },
+    { id: "github", name: "GitHub", icon: "fab fa-github" },
+    { id: "docker", name: "Docker", icon: "fab fa-docker" },
+    { id: "npm", name: "npm", icon: "fab fa-npm" },
+  ];
+
+  // Curated verified Font Awesome 6.4.0 icons for the Visual Icon Picker
+  const ICON_PICKER_CATALOG = [
+    { icon: "fab fa-html5", label: "HTML5", keywords: "html markup web frontend" },
+    { icon: "fab fa-css3-alt", label: "CSS3", keywords: "css style design frontend" },
+    { icon: "fab fa-js", label: "JavaScript", keywords: "js javascript ecmascript web" },
+    { icon: "fab fa-react", label: "React", keywords: "react jsx frontend next" },
+    { icon: "fab fa-node-js", label: "Node.js", keywords: "node nodejs backend js" },
+    { icon: "fab fa-node", label: "Node Alt", keywords: "node nodejs backend" },
+    { icon: "fab fa-php", label: "PHP", keywords: "php backend laravel web" },
+    { icon: "fab fa-python", label: "Python", keywords: "python py django flask ai" },
+    { icon: "fab fa-java", label: "Java", keywords: "java jvm spring coffee" },
+    { icon: "fab fa-vuejs", label: "Vue.js", keywords: "vue vuex nuxt frontend" },
+    { icon: "fab fa-angular", label: "Angular", keywords: "angular ts frontend" },
+    { icon: "fab fa-bootstrap", label: "Bootstrap", keywords: "bootstrap css ui" },
+    { icon: "fab fa-sass", label: "Sass", keywords: "sass scss css" },
+    { icon: "fab fa-laravel", label: "Laravel", keywords: "laravel php backend" },
+    { icon: "fab fa-unity", label: "Unity", keywords: "unity game gamedev csharp" },
+    { icon: "fab fa-rust", label: "Rust", keywords: "rust systems" },
+    { icon: "fab fa-golang", label: "Go", keywords: "go golang backend" },
+    { icon: "fab fa-swift", label: "Swift", keywords: "swift ios apple" },
+    { icon: "fab fa-android", label: "Android", keywords: "android kotlin mobile" },
+    { icon: "fab fa-apple", label: "iOS/Apple", keywords: "apple ios macos swift" },
+    { icon: "fab fa-windows", label: "Windows", keywords: "windows dotnet desktop" },
+    { icon: "fab fa-linux", label: "Linux", keywords: "linux ubuntu os server" },
+    { icon: "fab fa-raspberry-pi", label: "Raspberry Pi", keywords: "rpi raspberry pi hardware iot" },
+    { icon: "fab fa-git-alt", label: "Git", keywords: "git version control" },
+    { icon: "fab fa-github", label: "GitHub", keywords: "github repo open source" },
+    { icon: "fab fa-gitlab", label: "GitLab", keywords: "gitlab repo ci" },
+    { icon: "fab fa-docker", label: "Docker", keywords: "docker container devops" },
+    { icon: "fab fa-aws", label: "AWS", keywords: "aws amazon cloud" },
+    { icon: "fab fa-google", label: "Google", keywords: "google gcp cloud" },
+    { icon: "fab fa-npm", label: "npm", keywords: "npm package node" },
+    { icon: "fab fa-yarn", label: "Yarn", keywords: "yarn package" },
+    { icon: "fab fa-figma", label: "Figma", keywords: "figma design ui ux" },
+    { icon: "fab fa-wordpress", label: "WordPress", keywords: "wordpress cms php" },
+    { icon: "fab fa-shopify", label: "Shopify", keywords: "shopify ecommerce" },
+    { icon: "fab fa-stripe", label: "Stripe", keywords: "stripe payment" },
+    { icon: "fab fa-discord", label: "Discord", keywords: "discord bot" },
+    { icon: "fas fa-bolt", label: "Bolt", keywords: "supabase vite fast lightning energy hardware" },
+    { icon: "fas fa-database", label: "Database", keywords: "sql mysql postgres sqlite db prisma" },
+    { icon: "fas fa-leaf", label: "MongoDB", keywords: "mongodb mongo nosql leaf" },
+    { icon: "fas fa-fire", label: "Firebase", keywords: "firebase firestore google" },
+    { icon: "fas fa-server", label: "Server", keywords: "express backend api self-host vps" },
+    { icon: "fas fa-cloud", label: "Cloud", keywords: "cloud vercel netlify railway deploy" },
+    { icon: "fas fa-code", label: "Code", keywords: "code typescript c cpp generic dev" },
+    { icon: "fas fa-terminal", label: "Terminal", keywords: "cli bash shell script" },
+    { icon: "fas fa-hashtag", label: "C#", keywords: "csharp c# dotnet" },
+    { icon: "fas fa-wind", label: "Tailwind", keywords: "tailwind css utility" },
+    { icon: "fas fa-microchip", label: "Hardware", keywords: "arduino esp32 microchip iot embedded" },
+    { icon: "fas fa-robot", label: "AI / Robot", keywords: "ai ml robotics automation bot" },
+    { icon: "fas fa-brain", label: "ML / LLM", keywords: "ai machine learning neural llm gemini" },
+    { icon: "fas fa-gamepad", label: "Game Dev", keywords: "game gamedev phaser godot pygame" },
+    { icon: "fas fa-mobile-screen", label: "Mobile", keywords: "mobile flutter react-native app" },
+    { icon: "fas fa-globe", label: "Web", keywords: "web site url internet" },
+    { icon: "fas fa-cube", label: "3D / Pkg", keywords: "nextjs threejs blender 3d cube" },
+    { icon: "fas fa-cubes", label: "Modules", keywords: "microservices architecture sdk" },
+    { icon: "fas fa-plug", label: "Plugin/API", keywords: "api rest graphql webhook plugin adobe" },
+    { icon: "fas fa-shield-halved", label: "Security", keywords: "auth security jwt oauth rls" },
+    { icon: "fas fa-rocket", label: "Astro/Launch", keywords: "astro launch deploy rocket" },
+    { icon: "fas fa-camera", label: "Camera", keywords: "camera vision opencv photo" },
+    { icon: "fas fa-chart-line", label: "Analytics", keywords: "chart analytics data dashboard" },
+    { icon: "fas fa-palette", label: "Design", keywords: "design ui ux css art" },
+    { icon: "fas fa-layer-group", label: "Fullstack", keywords: "fullstack stack layers" },
+    { icon: "fas fa-gears", label: "Automation", keywords: "automation workflow gears engine" },
+    { icon: "fas fa-window-maximize", label: "Desktop/UI", keywords: "aspnet desktop electron app" },
+    { icon: "fas fa-box", label: "Package", keywords: "package build bundle tool" },
+    { icon: "fas fa-wrench", label: "Tooling", keywords: "tool config utility wrench" },
+    { icon: "fas fa-tag", label: "Tag", keywords: "tag label topic" },
+  ];
+
+  function slugifyTechId(name) {
+    return String(name || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `tech-${Date.now()}`;
+  }
+
+  function suggestTechIcon(rawName) {
+    const k = String(rawName || "").toLowerCase().replace(/[^a-z0-9#+.]/g, "");
+    if (!k) return "fas fa-code";
+    const map = [
+      [/^html/, "fab fa-html5"],
+      [/^css|^scss/, "fab fa-css3-alt"],
+      [/^sass/, "fab fa-sass"],
+      [/^js$|^javascript|^ecmascript/, "fab fa-js"],
+      [/^ts$|^typescript/, "fas fa-code"],
+      [/^react/, "fab fa-react"],
+      [/^node/, "fab fa-node-js"],
+      [/^express/, "fas fa-server"],
+      [/^next/, "fas fa-cube"],
+      [/^astro/, "fas fa-rocket"],
+      [/^vite/, "fas fa-bolt"],
+      [/^vue|^nuxt/, "fab fa-vuejs"],
+      [/^angular/, "fab fa-angular"],
+      [/^php/, "fab fa-php"],
+      [/^laravel/, "fab fa-laravel"],
+      [/^python|^py$|^django|^flask|^kmk/, "fab fa-python"],
+      [/^supa|^superb/, "fas fa-bolt"],
+      [/^fire/, "fas fa-fire"],
+      [/^mysql|^sql|^postgres|^sqlite|^prisma|^db$|^database/, "fas fa-database"],
+      [/^mongo|^mogo/, "fas fa-leaf"],
+      [/^bootstrap/, "fab fa-bootstrap"],
+      [/^tailwind/, "fas fa-wind"],
+      [/^unity/, "fab fa-unity"],
+      [/^game|^godot|^pygame|^phaser/, "fas fa-gamepad"],
+      [/^c#$|^csharp/, "fas fa-hashtag"],
+      [/^asp\.?net|^\.net|^dotnet/, "fas fa-window-maximize"],
+      [/^java$/, "fab fa-java"],
+      [/^rust/, "fab fa-rust"],
+      [/^go$|^golang/, "fab fa-golang"],
+      [/^swift|^ios/, "fab fa-swift"],
+      [/^android|^kotlin/, "fab fa-android"],
+      [/^flutter|^mobile/, "fas fa-mobile-screen"],
+      [/^rasp|^rpi/, "fab fa-raspberry-pi"],
+      [/^arduino|^esp|^micro|^hardware/, "fas fa-microchip"],
+      [/^github/, "fab fa-github"],
+      [/^gitlab/, "fab fa-gitlab"],
+      [/^git/, "fab fa-git-alt"],
+      [/^docker/, "fab fa-docker"],
+      [/^aws/, "fab fa-aws"],
+      [/^npm/, "fab fa-npm"],
+      [/^figma/, "fab fa-figma"],
+      [/^wordpress/, "fab fa-wordpress"],
+      [/^stripe/, "fab fa-stripe"],
+      [/^discord/, "fab fa-discord"],
+      [/^ai$|^ml$|^llm|^gemini|^openai/, "fas fa-brain"],
+      [/^robot/, "fas fa-robot"],
+      [/^camera|^opencv/, "fas fa-camera"],
+      [/^api|^plugin|^extens|^adobe/, "fas fa-plug"],
+      [/^server|^host|^vps/, "fas fa-server"],
+      [/^cloud|^vercel|^netlify|^railway/, "fas fa-cloud"],
+      [/^linux|^ubuntu/, "fab fa-linux"],
+      [/^windows/, "fab fa-windows"],
+    ];
+    for (const [rx, ic] of map) {
+      if (rx.test(k)) return ic;
+    }
+    return "fas fa-code";
+  }
+
+  function ensureTechLibrary() {
+    if (!state) return [];
+    if (!Array.isArray(state.techLibrary)) {
+      state.techLibrary = DEFAULT_TECH_LIBRARY.map((t) => ({ ...t }));
+    }
+    return state.techLibrary;
+  }
+
+  // Shared Visual Icon Picker Modal State
+  const modalIconPicker = document.getElementById("modal-tech-icon-picker");
+  const iconPickerSearch = document.getElementById("icon-picker-search");
+  const iconPickerGrid = document.getElementById("icon-picker-grid");
+  const iconPickerCustomInput = document.getElementById("icon-picker-custom-input");
+  const iconPickerCustomPreviewI = document.getElementById("icon-picker-custom-preview-i");
+  const btnCloseIconPicker = document.getElementById("btn-close-icon-picker");
+  const btnApplyCustomIcon = document.getElementById("btn-apply-custom-icon");
+  let activeIconPickerCallback = null;
+  let activeIconPickerValue = "fas fa-code";
+
+  function renderIconPickerGrid(query = "") {
+    if (!iconPickerGrid) return;
+    const q = String(query || "").toLowerCase().trim();
+    const list = q
+      ? ICON_PICKER_CATALOG.filter(
+          (item) =>
+            item.label.toLowerCase().includes(q) ||
+            item.icon.toLowerCase().includes(q) ||
+            item.keywords.toLowerCase().includes(q)
+        )
+      : ICON_PICKER_CATALOG;
+
+    if (list.length === 0) {
+      iconPickerGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 20px; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);">No matching icon &mdash; enter any Font Awesome class below.</div>`;
+      return;
+    }
+
+    iconPickerGrid.innerHTML = list
+      .map(
+        (item) => `
+      <button type="button" class="icon-picker-tile ${item.icon === activeIconPickerValue ? "is-active" : ""}" data-icon="${escapeHtml(item.icon)}" title="${escapeHtml(item.label)} (${escapeHtml(item.icon)})">
+        <i class="${escapeHtml(item.icon)}"></i>
+        <span>${escapeHtml(item.label)}</span>
+      </button>`
+      )
+      .join("");
+
+    iconPickerGrid.querySelectorAll(".icon-picker-tile").forEach((tile) => {
+      tile.addEventListener("click", () => {
+        const chosen = tile.getAttribute("data-icon");
+        if (typeof activeIconPickerCallback === "function") {
+          activeIconPickerCallback(chosen);
+        }
+        closeTechIconPicker();
+      });
+    });
+  }
+
+  function openTechIconPicker(currentIcon, onSelect) {
+    if (!modalIconPicker) return;
+    activeIconPickerValue = currentIcon || "fas fa-code";
+    activeIconPickerCallback = onSelect;
+    if (iconPickerSearch) iconPickerSearch.value = "";
+    if (iconPickerCustomInput) iconPickerCustomInput.value = activeIconPickerValue;
+    if (iconPickerCustomPreviewI) iconPickerCustomPreviewI.className = activeIconPickerValue;
+    renderIconPickerGrid("");
+    modalIconPicker.classList.add("is-open");
+    setTimeout(() => iconPickerSearch && iconPickerSearch.focus(), 50);
+  }
+
+  function closeTechIconPicker() {
+    if (!modalIconPicker) return;
+    modalIconPicker.classList.remove("is-open");
+    activeIconPickerCallback = null;
+  }
+
+  if (btnCloseIconPicker) btnCloseIconPicker.addEventListener("click", closeTechIconPicker);
+  if (modalIconPicker) {
+    modalIconPicker.addEventListener("click", (e) => {
+      if (e.target === modalIconPicker) closeTechIconPicker();
+    });
+  }
+  if (iconPickerSearch) {
+    iconPickerSearch.addEventListener("input", (e) => renderIconPickerGrid(e.target.value));
+  }
+  if (iconPickerCustomInput) {
+    iconPickerCustomInput.addEventListener("input", (e) => {
+      const cls = e.target.value.trim() || "fas fa-code";
+      if (iconPickerCustomPreviewI) iconPickerCustomPreviewI.className = cls;
+    });
+  }
+  if (btnApplyCustomIcon) {
+    btnApplyCustomIcon.addEventListener("click", () => {
+      const cls = (iconPickerCustomInput?.value || "").trim() || "fas fa-code";
+      if (typeof activeIconPickerCallback === "function") activeIconPickerCallback(cls);
+      closeTechIconPicker();
+    });
+  }
+
+  // Reusable Tech Stack Library Modal
+  const modalTechLibrary = document.getElementById("modal-tech-library");
+  const btnOpenTechLibrary = document.getElementById("btn-open-tech-library");
+  const btnCloseTechLibraryModal = document.getElementById("btn-close-tech-library-modal");
+  const btnDoneTechLibraryModal = document.getElementById("btn-done-tech-library-modal");
+  const techLibCountEl = document.getElementById("tech-lib-count");
+  const techLibModalCountEl = document.getElementById("tech-lib-modal-count");
+  const techLibChipsEl = document.getElementById("tech-library-chips");
+  const btnSyncTechFromProjects = document.getElementById("btn-sync-tech-from-projects");
+  const techLibNameInput = document.getElementById("tech-lib-name-input");
+  const techLibIconBtn = document.getElementById("tech-lib-icon-btn");
+  const techLibIconPreview = document.getElementById("tech-lib-icon-preview");
+  const techLibIconLabel = document.getElementById("tech-lib-icon-label");
+  const techLibAddBtn = document.getElementById("tech-lib-add-btn");
+  const techLibCancelEditBtn = document.getElementById("tech-lib-cancel-edit-btn");
+
+  function openTechLibraryModal() {
+    ensureTechLibrary();
+    renderTechLibraryPanel();
+    if (modalTechLibrary) modalTechLibrary.classList.add("is-open");
+    setTimeout(() => techLibNameInput && techLibNameInput.focus(), 60);
+  }
+
+  function closeTechLibraryModal() {
+    if (modalTechLibrary) modalTechLibrary.classList.remove("is-open");
+    resetTechLibForm();
+  }
+
+  if (btnOpenTechLibrary) btnOpenTechLibrary.addEventListener("click", openTechLibraryModal);
+  if (btnCloseTechLibraryModal) btnCloseTechLibraryModal.addEventListener("click", closeTechLibraryModal);
+  if (btnDoneTechLibraryModal) btnDoneTechLibraryModal.addEventListener("click", closeTechLibraryModal);
+  if (modalTechLibrary) {
+    modalTechLibrary.addEventListener("click", (e) => {
+      if (e.target === modalTechLibrary) closeTechLibraryModal();
+    });
+  }
+
+  let techLibSelectedIcon = "fas fa-code";
+  let techLibIconManuallyPicked = false;
+  let editingTechLibIdx = -1;
+
+  function setTechLibIconUI(iconCls) {
+    techLibSelectedIcon = iconCls || "fas fa-code";
+    if (techLibIconPreview) techLibIconPreview.className = techLibSelectedIcon;
+    if (techLibIconLabel) {
+      const found = ICON_PICKER_CATALOG.find((c) => c.icon === techLibSelectedIcon);
+      techLibIconLabel.textContent = found ? found.label : "Custom";
+    }
+  }
+
+  function resetTechLibForm() {
+    editingTechLibIdx = -1;
+    techLibIconManuallyPicked = false;
+    if (techLibNameInput) techLibNameInput.value = "";
+    setTechLibIconUI("fas fa-code");
+    if (techLibAddBtn) techLibAddBtn.innerHTML = `<i class="fas fa-plus"></i> Add`;
+    if (techLibCancelEditBtn) techLibCancelEditBtn.style.display = "none";
+  }
+
+  function renderTechLibraryPanel() {
+    const lib = ensureTechLibrary();
+    if (techLibCountEl) techLibCountEl.textContent = lib.length;
+    if (techLibModalCountEl) techLibModalCountEl.textContent = lib.length;
+    if (!techLibChipsEl) return;
+
+    if (lib.length === 0) {
+      techLibChipsEl.innerHTML = `<div class="tech-selected-empty">Library is empty. Add languages above or click <b>Sync from Projects</b>!</div>`;
+      return;
+    }
+
+    techLibChipsEl.innerHTML = lib
+      .map(
+        (item, idx) => `
+      <div class="tech-lib-chip" data-lib-idx="${idx}" title="${escapeHtml(item.icon || "fas fa-code")}">
+        <i class="chip-icon ${escapeHtml(item.icon || "fas fa-code")}"></i>
+        <span>${escapeHtml(item.name)}</span>
+        <span class="tech-lib-chip-actions">
+          <button type="button" class="btn-edit-lib" data-lib-idx="${idx}" title="Edit name / icon"><i class="fas fa-pen"></i></button>
+          <button type="button" class="btn-del-lib" data-lib-idx="${idx}" title="Remove from library"><i class="fas fa-times"></i></button>
+        </span>
+      </div>`
+      )
+      .join("");
+
+    techLibChipsEl.querySelectorAll(".btn-edit-lib").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.getAttribute("data-lib-idx"), 10);
+        const item = lib[idx];
+        if (!item) return;
+        editingTechLibIdx = idx;
+        techLibIconManuallyPicked = true;
+        if (techLibNameInput) {
+          techLibNameInput.value = item.name || "";
+          techLibNameInput.focus();
+        }
+        setTechLibIconUI(item.icon || "fas fa-code");
+        if (techLibAddBtn) techLibAddBtn.innerHTML = `<i class="fas fa-check"></i> Update`;
+        if (techLibCancelEditBtn) techLibCancelEditBtn.style.display = "inline-flex";
+      });
+    });
+
+    techLibChipsEl.querySelectorAll(".btn-del-lib").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const idx = parseInt(btn.getAttribute("data-lib-idx"), 10);
+        const removed = lib[idx];
+        if (!removed) return;
+        const snapshot = JSON.parse(JSON.stringify(lib));
+        lib.splice(idx, 1);
+        if (editingTechLibIdx === idx) resetTechLibForm();
+        renderTechLibraryPanel();
+        renderModalTechLibraryScroll(document.getElementById("proj-tech-lib-search")?.value || "");
+        const ok = await performMasterSave();
+        if (!ok) {
+          state.techLibrary = snapshot;
+          renderTechLibraryPanel();
+          renderModalTechLibraryScroll(document.getElementById("proj-tech-lib-search")?.value || "");
+        } else {
+          showToast(`Removed "${removed.name}" from Tech Library`, "info");
+        }
+      });
+    });
+  }
+
+  if (techLibNameInput) {
+    techLibNameInput.addEventListener("input", (e) => {
+      if (!techLibIconManuallyPicked) {
+        setTechLibIconUI(suggestTechIcon(e.target.value));
+      }
+    });
+    techLibNameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        techLibAddBtn?.click();
+      }
+    });
+  }
+
+  if (techLibIconBtn) {
+    techLibIconBtn.addEventListener("click", () => {
+      openTechIconPicker(techLibSelectedIcon, (chosen) => {
+        techLibIconManuallyPicked = true;
+        setTechLibIconUI(chosen);
+      });
+    });
+  }
+
+  if (techLibCancelEditBtn) {
+    techLibCancelEditBtn.addEventListener("click", resetTechLibForm);
+  }
+
+  if (techLibAddBtn) {
+    techLibAddBtn.addEventListener("click", async () => {
+      const name = (techLibNameInput?.value || "").trim();
+      if (!name) {
+        showToast("Enter a language or tool name first", "warning");
+        techLibNameInput?.focus();
+        return;
+      }
+      const lib = ensureTechLibrary();
+      const icon = techLibSelectedIcon || suggestTechIcon(name);
+      const snapshot = JSON.parse(JSON.stringify(lib));
+
+      if (editingTechLibIdx >= 0 && lib[editingTechLibIdx]) {
+        lib[editingTechLibIdx] = {
+          id: slugifyTechId(name),
+          name,
+          icon,
+        };
+      } else {
+        const exists = lib.find((t) => t.name.toLowerCase() === name.toLowerCase());
+        if (exists) {
+          exists.name = name;
+          exists.icon = icon;
+        } else {
+          lib.push({ id: slugifyTechId(name), name, icon });
+        }
+      }
+
+      const wasEdit = editingTechLibIdx >= 0;
+      resetTechLibForm();
+      renderTechLibraryPanel();
+      renderModalTechLibraryScroll(document.getElementById("proj-tech-lib-search")?.value || "");
+      const ok = await performMasterSave();
+      if (!ok) {
+        state.techLibrary = snapshot;
+        renderTechLibraryPanel();
+      } else {
+        showToast(wasEdit ? `Updated "${name}" in Tech Library!` : `Added "${name}" to Tech Library!`, "success");
+      }
+    });
+  }
+
+  if (btnSyncTechFromProjects) {
+    btnSyncTechFromProjects.addEventListener("click", async () => {
+      const lib = ensureTechLibrary();
+      const existing = new Set(lib.map((t) => String(t.name || "").toLowerCase().trim()));
+      let addedCount = 0;
+      (state.projects || []).forEach((p) => {
+        (p.tech || []).forEach((t) => {
+          const cleanName = String(t.name || "").trim();
+          if (!cleanName) return;
+          const lower = cleanName.toLowerCase();
+          if (!existing.has(lower)) {
+            existing.add(lower);
+            const rawIcon = String(t.icon || "").trim();
+            const safeIcon = !rawIcon || /mogo-db|express-js/.test(rawIcon) ? suggestTechIcon(cleanName) : rawIcon;
+            lib.push({ id: slugifyTechId(cleanName), name: cleanName, icon: safeIcon });
+            addedCount++;
+          }
+        });
+      });
+      if (addedCount === 0) {
+        showToast("All project badges are already in your Tech Library!", "info");
+        return;
+      }
+      renderTechLibraryPanel();
+      renderModalTechLibraryScroll(document.getElementById("proj-tech-lib-search")?.value || "");
+      await performMasterSave();
+      showToast(`Imported ${addedCount} badge(s) from your projects!`, "success");
+    });
+  }
+
   // Project Modal
   const modalProject = document.getElementById("modal-project");
   const modalProjectTitle = document.getElementById("modal-project-title");
@@ -1060,15 +1552,40 @@
   const projVisit = document.getElementById("proj-visit");
   const projVisitLabel = document.getElementById("proj-visit-label");
   const projTechContainer = document.getElementById("proj-tech-container");
+  const projSelectedTechPills = document.getElementById("proj-selected-tech-pills");
+  const projSelectedTechCount = document.getElementById("proj-selected-tech-count");
+  const projTechLibSearch = document.getElementById("proj-tech-lib-search");
+  const projTechLibScroll = document.getElementById("proj-tech-library-scroll");
+  const btnClearProjTech = document.getElementById("btn-clear-proj-tech");
+  const btnToggleQuickAddTech = document.getElementById("btn-toggle-quick-add-tech");
+  const projTechQuickAddRow = document.getElementById("proj-tech-quick-add-row");
+  const projQuickTechName = document.getElementById("proj-quick-tech-name");
+  const projQuickTechIconBtn = document.getElementById("proj-quick-tech-icon-btn");
+  const projQuickTechIconPreview = document.getElementById("proj-quick-tech-icon-preview");
+  const btnSaveQuickTech = document.getElementById("btn-save-quick-tech");
+  const btnToggleManualTech = document.getElementById("btn-toggle-manual-tech");
+  const projTechManualWrap = document.getElementById("proj-tech-manual-wrap");
   const btnAddTech = document.getElementById("btn-add-proj-tech");
   const btnFetchGitHub = document.getElementById("btn-fetch-github-project");
   const btnCaptureSiteScreenshot = document.getElementById("btn-fetch-site-screenshot");
   const btnClearProjImg = document.getElementById("btn-clear-proj-image");
 
   let modalTechBadges = [];
+  let quickAddTechIcon = "fas fa-code";
+  let quickAddIconManual = false;
 
   function openProjectModal(index = -1) {
+    ensureTechLibrary();
     editingProjectIndex = index;
+    if (projTechLibSearch) projTechLibSearch.value = "";
+    if (projTechQuickAddRow) projTechQuickAddRow.style.display = "none";
+    if (projTechManualWrap) projTechManualWrap.style.display = "none";
+    if (btnToggleManualTech) btnToggleManualTech.setAttribute("aria-expanded", "false");
+    quickAddIconManual = false;
+    quickAddTechIcon = "fas fa-code";
+    if (projQuickTechName) projQuickTechName.value = "";
+    if (projQuickTechIconPreview) projQuickTechIconPreview.className = "fas fa-code";
+
     if (index >= 0 && state.projects[index]) {
       const p = state.projects[index];
       modalProjectTitle.textContent = `Edit Project: ${p.title}`;
@@ -1087,10 +1604,7 @@
       projSource.value = "";
       projVisit.value = "";
       projVisitLabel.value = "Visit";
-      modalTechBadges = [
-        { name: "JavaScript", icon: "fab fa-js" },
-        { name: "Node.js", icon: "fab fa-node" },
-      ];
+      modalTechBadges = [];
     }
     renderModalTechBadges();
     updateModalPreview();
@@ -1164,21 +1678,27 @@
       const newBadges = [];
       const iconMap = {
         javascript: "fab fa-js",
-        typescript: "fab fa-js",
+        typescript: "fas fa-code",
         python: "fab fa-python",
         react: "fab fa-react",
         astro: "fas fa-rocket",
         nextjs: "fas fa-cube",
-        nodejs: "fab fa-node",
-        node: "fab fa-node",
+        nodejs: "fab fa-node-js",
+        node: "fab fa-node-js",
+        php: "fab fa-php",
         html: "fab fa-html5",
         css: "fab fa-css3-alt",
+        supabase: "fas fa-bolt",
+        firebase: "fas fa-fire",
+        mysql: "fas fa-database",
+        sql: "fas fa-database",
+        java: "fab fa-java",
         unity: "fab fa-unity",
-        csharp: "fas fa-code",
+        csharp: "fas fa-hashtag",
         cpp: "fas fa-code",
         arduino: "fas fa-microchip",
         raspberrypi: "fab fa-raspberry-pi",
-        mongodb: "fas fa-database",
+        mongodb: "fas fa-leaf",
         git: "fab fa-git-alt",
         docker: "fab fa-docker",
         vue: "fab fa-vuejs",
@@ -1292,8 +1812,87 @@
     });
   }
 
-  // Tech Badges Builder in Modal
+  // Tech Badges Builder in Modal (Selected Pills + Scrollable Library + Visual Icon Picker)
+  function isTechSelected(name) {
+    const target = String(name || "").toLowerCase().trim();
+    return modalTechBadges.some((b) => String(b.name || "").toLowerCase().trim() === target);
+  }
+
+  function renderModalSelectedTechPills() {
+    if (projSelectedTechCount) {
+      projSelectedTechCount.textContent = `${modalTechBadges.length} selected`;
+    }
+    if (!projSelectedTechPills) return;
+    if (modalTechBadges.length === 0) {
+      projSelectedTechPills.innerHTML = `<span class="tech-selected-empty">No badges selected yet &mdash; click any chip from your list below!</span>`;
+      return;
+    }
+    projSelectedTechPills.innerHTML = modalTechBadges
+      .map(
+        (t, idx) => `
+      <span class="tech-selected-pill">
+        <i class="${escapeHtml(t.icon || "fas fa-code")}"></i>
+        <span>${escapeHtml(t.name || "Untitled")}</span>
+        <button type="button" class="btn-rm-selected-pill" data-pill-idx="${idx}" title="Remove"><i class="fas fa-times"></i></button>
+      </span>`
+      )
+      .join("");
+
+    projSelectedTechPills.querySelectorAll(".btn-rm-selected-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.getAttribute("data-pill-idx"), 10);
+        modalTechBadges.splice(idx, 1);
+        renderModalTechBadges();
+        updateModalPreview();
+      });
+    });
+  }
+
+  function renderModalTechLibraryScroll(filterQuery = "") {
+    if (!projTechLibScroll) return;
+    const lib = ensureTechLibrary();
+    const q = String(filterQuery || "").toLowerCase().trim();
+    const filtered = q
+      ? lib.filter((t) => String(t.name || "").toLowerCase().includes(q) || String(t.icon || "").toLowerCase().includes(q))
+      : lib;
+
+    if (filtered.length === 0) {
+      projTechLibScroll.innerHTML = `<span class="tech-selected-empty">${lib.length === 0 ? "Your library is empty. Use Quick Add New or add languages in the top Tech Library!" : "No match found &mdash; click <b>Quick Add New</b> to add it!"}</span>`;
+      return;
+    }
+
+    projTechLibScroll.innerHTML = filtered
+      .map((item) => {
+        const active = isTechSelected(item.name);
+        return `
+      <button type="button" class="tech-select-chip ${active ? "is-selected" : ""}" data-tech-name="${escapeHtml(item.name)}" data-tech-icon="${escapeHtml(item.icon || "fas fa-code")}">
+        <i class="${escapeHtml(item.icon || "fas fa-code")}"></i>
+        <span>${escapeHtml(item.name)}</span>
+        ${active ? `<i class="fas fa-check chip-check"></i>` : ""}
+      </button>`;
+      })
+      .join("");
+
+    projTechLibScroll.querySelectorAll(".tech-select-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const name = chip.getAttribute("data-tech-name");
+        const icon = chip.getAttribute("data-tech-icon") || "fas fa-code";
+        const idx = modalTechBadges.findIndex((b) => String(b.name || "").toLowerCase().trim() === name.toLowerCase().trim());
+        if (idx >= 0) {
+          modalTechBadges.splice(idx, 1);
+        } else {
+          modalTechBadges.push({ name, icon });
+        }
+        renderModalTechBadges();
+        updateModalPreview();
+      });
+    });
+  }
+
   function renderModalTechBadges() {
+    renderModalSelectedTechPills();
+    renderModalTechLibraryScroll(projTechLibSearch?.value || "");
+
     if (!projTechContainer) return;
     projTechContainer.innerHTML = modalTechBadges
       .map(
@@ -1302,10 +1901,13 @@
         <input type="text" class="form-input modal-tech-name" value="${escapeHtml(
           t.name
         )}" placeholder="Name (e.g. React)" style="flex: 1;" />
+        <button type="button" class="btn btn-sm tech-icon-trigger-btn btn-row-pick-icon" data-tech-idx="${idx}" title="Pick icon visually">
+          <i class="${escapeHtml(t.icon || "fas fa-code")}"></i>
+          <span>Icon</span>
+        </button>
         <input type="text" class="form-input modal-tech-icon" value="${escapeHtml(
           t.icon
-        )}" placeholder="Icon (e.g. fab fa-react)" style="width: 170px;" />
-        <span style="width: 32px; text-align: center;"><i class="${escapeHtml(t.icon || "fas fa-code")}"></i></span>
+        )}" placeholder="Icon class" style="width: 150px; font-family: var(--font-mono); font-size: 12px;" />
         <button type="button" class="btn btn-sm btn-danger btn-remove-tech" data-tech-idx="${idx}"><i class="fas fa-times"></i></button>
       </div>`
       )
@@ -1315,6 +1917,8 @@
       input.addEventListener("input", (e) => {
         const idx = parseInt(input.closest("[data-tech-idx]").getAttribute("data-tech-idx"), 10);
         modalTechBadges[idx].name = e.target.value;
+        renderModalSelectedTechPills();
+        renderModalTechLibraryScroll(projTechLibSearch?.value || "");
         updateModalPreview();
       });
     });
@@ -1324,9 +1928,23 @@
         const row = input.closest("[data-tech-idx]");
         const idx = parseInt(row.getAttribute("data-tech-idx"), 10);
         modalTechBadges[idx].icon = e.target.value;
-        const iconPreview = row.querySelector("span i");
+        const iconPreview = row.querySelector(".btn-row-pick-icon i");
         if (iconPreview) iconPreview.className = e.target.value || "fas fa-code";
+        renderModalSelectedTechPills();
         updateModalPreview();
+      });
+    });
+
+    projTechContainer.querySelectorAll(".btn-row-pick-icon").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.getAttribute("data-tech-idx"), 10);
+        const cur = modalTechBadges[idx];
+        if (!cur) return;
+        openTechIconPicker(cur.icon || "fas fa-code", (chosen) => {
+          modalTechBadges[idx].icon = chosen;
+          renderModalTechBadges();
+          updateModalPreview();
+        });
       });
     });
 
@@ -1337,6 +1955,100 @@
         renderModalTechBadges();
         updateModalPreview();
       });
+    });
+  }
+
+  if (projTechLibSearch) {
+    projTechLibSearch.addEventListener("input", (e) => renderModalTechLibraryScroll(e.target.value));
+  }
+
+  if (btnClearProjTech) {
+    btnClearProjTech.addEventListener("click", () => {
+      modalTechBadges = [];
+      renderModalTechBadges();
+      updateModalPreview();
+    });
+  }
+
+  if (btnToggleQuickAddTech && projTechQuickAddRow) {
+    btnToggleQuickAddTech.addEventListener("click", () => {
+      const open = projTechQuickAddRow.style.display === "none";
+      projTechQuickAddRow.style.display = open ? "flex" : "none";
+      if (open && projQuickTechName) {
+        if (projTechLibSearch?.value.trim()) {
+          projQuickTechName.value = projTechLibSearch.value.trim();
+          if (!quickAddIconManual) {
+            quickAddTechIcon = suggestTechIcon(projQuickTechName.value);
+            if (projQuickTechIconPreview) projQuickTechIconPreview.className = quickAddTechIcon;
+          }
+        }
+        projQuickTechName.focus();
+      }
+    });
+  }
+
+  if (projQuickTechName) {
+    projQuickTechName.addEventListener("input", (e) => {
+      if (!quickAddIconManual) {
+        quickAddTechIcon = suggestTechIcon(e.target.value);
+        if (projQuickTechIconPreview) projQuickTechIconPreview.className = quickAddTechIcon;
+      }
+    });
+    projQuickTechName.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        btnSaveQuickTech?.click();
+      }
+    });
+  }
+
+  if (projQuickTechIconBtn) {
+    projQuickTechIconBtn.addEventListener("click", () => {
+      openTechIconPicker(quickAddTechIcon, (chosen) => {
+        quickAddIconManual = true;
+        quickAddTechIcon = chosen;
+        if (projQuickTechIconPreview) projQuickTechIconPreview.className = chosen;
+      });
+    });
+  }
+
+  if (btnSaveQuickTech) {
+    btnSaveQuickTech.addEventListener("click", async () => {
+      const name = (projQuickTechName?.value || "").trim();
+      if (!name) {
+        showToast("Enter a language or tool name first", "warning");
+        projQuickTechName?.focus();
+        return;
+      }
+      const icon = quickAddTechIcon || suggestTechIcon(name);
+      const lib = ensureTechLibrary();
+      const existsInLib = lib.find((t) => t.name.toLowerCase() === name.toLowerCase());
+      if (existsInLib) {
+        existsInLib.icon = icon;
+      } else {
+        lib.push({ id: slugifyTechId(name), name, icon });
+      }
+      if (!isTechSelected(name)) {
+        modalTechBadges.push({ name, icon });
+      }
+      quickAddIconManual = false;
+      quickAddTechIcon = "fas fa-code";
+      if (projQuickTechName) projQuickTechName.value = "";
+      if (projQuickTechIconPreview) projQuickTechIconPreview.className = "fas fa-code";
+      if (projTechQuickAddRow) projTechQuickAddRow.style.display = "none";
+      renderTechLibraryPanel();
+      renderModalTechBadges();
+      updateModalPreview();
+      await performMasterSave();
+      showToast(`Added "${name}" to both project & library!`, "success");
+    });
+  }
+
+  if (btnToggleManualTech && projTechManualWrap) {
+    btnToggleManualTech.addEventListener("click", () => {
+      const isHidden = projTechManualWrap.style.display === "none";
+      projTechManualWrap.style.display = isHidden ? "block" : "none";
+      btnToggleManualTech.setAttribute("aria-expanded", String(isHidden));
     });
   }
 

@@ -2877,3 +2877,79 @@ html[data-site-theme="gazi-dark"] .gazi-reveal.is-visible {
     padding: 14px 20px !important;
   }
 }
+
+/* Tech Stack & Languages Reusable Library (Admin) */
+html[data-site-theme="gazi-dark"] .tech-lib-chip,
+html[data-site-theme="gazi-dark"] .tech-select-chip,
+html[data-site-theme="gazi-dark"] .icon-picker-tile {
+  background: var(--color-bg-surface) !important;
+  color: var(--color-text-secondary) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .icon-picker-tile {
+  border-radius: 12px !important;
+}
+
+html[data-site-theme="gazi-dark"] .tech-lib-chip:hover,
+html[data-site-theme="gazi-dark"] .tech-select-chip:hover,
+html[data-site-theme="gazi-dark"] .icon-picker-tile:hover {
+  border-color: var(--color-accent) !important;
+  color: var(--color-accent) !important;
+  background: var(--color-accent-tint) !important;
+  box-shadow: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .tech-select-chip.is-selected,
+html[data-site-theme="gazi-dark"] .tech-selected-pill,
+html[data-site-theme="gazi-dark"] .icon-picker-tile.is-active {
+  background: var(--color-accent-tint) !important;
+  color: var(--color-accent) !important;
+  border: 1px solid var(--color-accent) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+}
+
+html[data-site-theme="gazi-dark"] .icon-picker-tile.is-active {
+  border-radius: 12px !important;
+}
+
+html[data-site-theme="gazi-dark"] .tech-selected-pill button {
+  color: var(--color-accent) !important;
+}
+
+html[data-site-theme="gazi-dark"] .tech-selected-count {
+  background: var(--color-accent-tint) !important;
+  color: var(--color-accent) !important;
+  border: 1px solid rgba(100, 255, 218, 0.35) !important;
+}
+
+html[data-site-theme="gazi-dark"] .tech-selected-pills,
+html[data-site-theme="gazi-dark"] .tech-picker-panel,
+html[data-site-theme="gazi-dark"] .tech-picker-toolbar,
+html[data-site-theme="gazi-dark"] .tech-quick-add-row,
+html[data-site-theme="gazi-dark"] .icon-picker-custom-preview {
+  background: var(--color-bg-canvas) !important;
+  border-color: var(--color-border) !important;
+  border-radius: 12px !important;
+}
+
+html[data-site-theme="gazi-dark"] .tech-picker-toolbar {
+  border-radius: 0 !important;
+}
+
+html[data-site-theme="gazi-dark"] .tech-lib-chips-modal-grid {
+  background: var(--color-bg-canvas) !important;
+  border-color: var(--color-border) !important;
+  border-radius: 12px !important;
+}
+
+html[data-site-theme="gazi-dark"] .tech-icon-trigger-btn {
+  background: var(--color-bg-surface) !important;
+  color: var(--color-text-bright) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+}
