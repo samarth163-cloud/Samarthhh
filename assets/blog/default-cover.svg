@@ -1,66 +1,87 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
   <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0a192f"/>
-      <stop offset="55%" stop-color="#112240"/>
-      <stop offset="100%" stop-color="#0d1b2a"/>
+    <!-- Soft neutral white-paper gradient that works on light & dark themes -->
+    <linearGradient id="paperBg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#F7F7F5"/>
+      <stop offset="100%" stop-color="#F0F1F3"/>
     </linearGradient>
-    <radialGradient id="glowMint" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(960 150) rotate(135) scale(420 340)">
-      <stop offset="0%" stop-color="#64ffda" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#64ffda" stop-opacity="0"/>
+
+    <!-- Ultra-soft radial highlight in center -->
+    <radialGradient id="softLight" cx="50%" cy="46%" r="55%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#E5E7EB" stop-opacity="0.22"/>
     </radialGradient>
-    <radialGradient id="glowBlue" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(220 520) rotate(30) scale(380 280)">
-      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
-      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#233554" stroke-width="1" stroke-opacity="0.65"/>
+
+    <!-- Subtle diffused shadow for floating page card -->
+    <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="20" flood-color="#111827" flood-opacity="0.06"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#111827" flood-opacity="0.04"/>
+    </filter>
+
+    <!-- Minimal Notion-style dot grid -->
+    <pattern id="dotGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#CBD2D9" fill-opacity="0.6"/>
     </pattern>
   </defs>
 
-  <!-- Background -->
-  <rect width="1200" height="630" fill="url(#bgGrad)"/>
-  <rect width="1200" height="630" fill="url(#grid)"/>
-  <rect width="1200" height="630" fill="url(#glowMint)"/>
-  <rect width="1200" height="630" fill="url(#glowBlue)"/>
+  <!-- Base neutral paper canvas -->
+  <rect width="1200" height="630" fill="url(#paperBg)"/>
+  <rect width="1200" height="630" fill="url(#dotGrid)"/>
+  <rect width="1200" height="630" fill="url(#softLight)"/>
 
-  <!-- Subtle outer frame -->
-  <rect x="36" y="36" width="1128" height="558" rx="20" stroke="#233554" stroke-width="2" fill="none"/>
+  <!-- Hairline inner margin frame -->
+  <rect x="32" y="32" width="1136" height="566" rx="16" stroke="#E4E4E7" stroke-width="1.5" fill="none"/>
 
-  <!-- Decorative terminal/editor card on right -->
-  <g transform="translate(760, 155)">
-    <rect width="330" height="270" rx="16" fill="#0a192f" fill-opacity="0.88" stroke="#233554" stroke-width="2"/>
-    <rect width="330" height="44" rx="16" fill="#172a46"/>
-    <rect y="28" width="330" height="16" fill="#172a46"/>
-    <circle cx="28" cy="22" r="6" fill="#f87171"/>
-    <circle cx="50" cy="22" r="6" fill="#ffd166"/>
-    <circle cx="72" cy="22" r="6" fill="#64ffda"/>
-    <rect x="30" y="74" width="110" height="12" rx="6" fill="#64ffda" fill-opacity="0.85"/>
-    <rect x="30" y="106" width="250" height="10" rx="5" fill="#ccd6f6" fill-opacity="0.32"/>
-    <rect x="30" y="128" width="215" height="10" rx="5" fill="#8892b0" fill-opacity="0.35"/>
-    <rect x="30" y="150" width="235" height="10" rx="5" fill="#8892b0" fill-opacity="0.28"/>
-    <rect x="30" y="184" width="180" height="10" rx="5" fill="#38bdf8" fill-opacity="0.45"/>
-    <rect x="30" y="206" width="140" height="10" rx="5" fill="#8892b0" fill-opacity="0.25"/>
-    <rect x="176" y="206" width="8" height="12" rx="2" fill="#64ffda"/>
-    <rect x="30" y="236" width="76" height="16" rx="8" fill="#64ffda" fill-opacity="0.14" stroke="#64ffda" stroke-opacity="0.45"/>
+  <!-- Subtle decorative side page peeking behind (depth without color clutter) -->
+  <g transform="translate(388, 128) rotate(-4 212 187)">
+    <rect width="424" height="340" rx="18" fill="#F4F4F5" stroke="#E4E4E7" stroke-width="1.5"/>
   </g>
 
-  <!-- Eyebrow pill -->
-  <g transform="translate(96, 175)">
-    <rect width="216" height="40" rx="20" fill="#64ffda" fill-opacity="0.12" stroke="#64ffda" stroke-opacity="0.45" stroke-width="1.5"/>
-    <circle cx="24" cy="20" r="5" fill="#64ffda"/>
-    <text x="40" y="26" fill="#64ffda" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" letter-spacing="1.6">BLOG // DEVLOG</text>
+  <!-- Centered main minimalist white Notion page card -->
+  <g transform="translate(388, 118)" filter="url(#cardShadow)">
+    <rect width="424" height="360" rx="18" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5"/>
+
+    <!-- Minimal top bar inside the page -->
+    <rect x="0" y="0" width="424" height="44" rx="18" fill="#FAFAFA"/>
+    <rect x="0" y="28" width="424" height="16" fill="#FAFAFA"/>
+    <line x1="0" y1="44" x2="424" y2="44" stroke="#F0F0F2" stroke-width="1.2"/>
+    <circle cx="26" cy="22" r="4.5" fill="#D4D4D8"/>
+    <circle cx="42" cy="22" r="4.5" fill="#E4E4E7"/>
+    <circle cx="58" cy="22" r="4.5" fill="#E4E4E7"/>
+
+    <!-- Subtle document / note glyph badge -->
+    <g transform="translate(34, 74)">
+      <rect width="48" height="48" rx="12" fill="#F4F4F5" stroke="#E4E4E7" stroke-width="1.2"/>
+      <!-- Clean inline document icon -->
+      <path d="M18 14.5H27L31.5 19V33.5C31.5 34.33 30.83 35 30 35H18C17.17 35 16.5 34.33 16.5 33.5V16C16.5 15.17 17.17 14.5 18 14.5Z" stroke="#52525B" stroke-width="1.8" stroke-linejoin="round" fill="#FFFFFF"/>
+      <path d="M26.5 14.5V19.5H31.5" stroke="#52525B" stroke-width="1.8" stroke-linejoin="round"/>
+      <line x1="20.5" y1="24" x2="27.5" y2="24" stroke="#A1A1AA" stroke-width="1.6" stroke-linecap="round"/>
+      <line x1="20.5" y1="28.5" x2="25.5" y2="28.5" stroke="#A1A1AA" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+
+    <!-- Minimal label inside card -->
+    <text x="98" y="96" fill="#27272A" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="-0.3">Journal &amp; Notes</text>
+    <text x="98" y="118" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="0.4">ARTICLE  /  DEVLOG  /  GUIDE</text>
+
+    <!-- Subtle editorial skeleton lines -->
+    <rect x="34" y="158" width="212" height="12" rx="6" fill="#27272A" fill-opacity="0.12"/>
+    <rect x="34" y="190" width="356" height="8" rx="4" fill="#D4D4D8" fill-opacity="0.72"/>
+    <rect x="34" y="210" width="320" height="8" rx="4" fill="#E4E4E7"/>
+    <rect x="34" y="230" width="340" height="8" rx="4" fill="#E4E4E7"/>
+
+    <!-- Minimal divider block -->
+    <line x1="34" y1="264" x2="390" y2="264" stroke="#F0F0F2" stroke-width="1.5"/>
+
+    <!-- Subtle footer metadata chips -->
+    <rect x="34" y="288" width="76" height="22" rx="11" fill="#F4F4F5" stroke="#E4E4E7" stroke-width="1"/>
+    <rect x="120" y="288" width="60" height="22" rx="11" fill="#F4F4F5" stroke="#E4E4E7" stroke-width="1"/>
+    <rect x="190" y="288" width="88" height="22" rx="11" fill="#FAFAFA" stroke="#ECECEE" stroke-width="1"/>
+
+    <!-- Tiny subtle pen/spark accent dot -->
+    <circle cx="380" cy="299" r="5" fill="#A1A1AA" fill-opacity="0.55"/>
   </g>
 
-  <!-- Main Heading -->
-  <text x="96" y="294" fill="#e6f1ff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="62" font-weight="800" letter-spacing="-1.5">Notes, Guides</text>
-  <text x="96" y="366" fill="#ccd6f6" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="62" font-weight="800" letter-spacing="-1.5">&amp; <tspan fill="#64ffda">Build Logs.</tspan></text>
-
-  <!-- Subtitle -->
-  <text x="96" y="424" fill="#8892b0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="24" font-weight="500">Software engineering, games, hardware &amp; web experiments</text>
-
-  <!-- Footer Signature -->
-  <line x1="96" y1="504" x2="680" y2="504" stroke="#233554" stroke-width="1.5"/>
-  <text x="96" y="544" fill="#ccd6f6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700">&gt;_ Samarth Haveliwala</text>
-  <text x="392" y="544" fill="#64ffda" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" opacity="0.85">• samarth.dev/blog</text>
+  <!-- Very soft understated footer caption -->
+  <text x="600" y="538" text-anchor="middle" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" letter-spacing="1.4" opacity="0.82">SAMARTH HAVELIWALA</text>
 </svg>
